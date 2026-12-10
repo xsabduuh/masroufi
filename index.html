@@ -3,131 +3,297 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#071426">
+<meta name="theme-color" content="#050d1a">
 <meta name="description" content="مصروفي — حساب مصروف الشهر: الدخل، الاحتياطي، الاحتياجات، السلف، ومصروفك اليومي.">
 <title>مصروفي — حساب مصروف الشهر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#071426;--card:#0e2547;--card2:#14315c;--blue:#38bdf8;--blue2:#7dd3fc;--teal:#2dd4bf;--text:#eaf4ff;--muted:#9db8d6;--line:#1d3f68;--green:#4ade80;--red:#f87171;--orange:#fbbf24}
+:root{
+  --bg:#050d1a; --bg-soft:#081627;
+  --card:#0b1e33; --card2:#10283f; --card3:#0d2438;
+  --ink:#eef6ff; --ink2:#b9cfe4; --ink3:#7d97b1;
+  --line:rgba(148,190,230,.14); --line2:rgba(148,190,230,.22);
+  --teal:#2dd4bf; --sky:#38bdf8; --sky2:#7dd3fc;
+  --green:#4ade80; --red:#fb7185; --amber:#fbbf24;
+  --r-lg:22px; --r-md:16px; --r-sm:12px;
+  --shadow:0 10px 30px rgba(2,8,20,.45);
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7;min-height:100vh}
-.wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px}
-header{text-align:center;padding:18px 0 6px}
-header .mark{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--blue),var(--teal));display:grid;place-items:center;margin:0 auto 10px;font-size:1.7rem;color:#04121f;font-weight:800}
-header h1{font-size:1.6rem}
-header p{color:var(--muted);font-size:.92rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
-.card h2{font-size:1.1rem;margin-bottom:4px}
-.card .sub{color:var(--muted);font-size:.88rem;margin-bottom:12px}
-.field{margin-bottom:10px}
-.field label{display:block;font-size:.88rem;color:var(--muted);margin-bottom:4px}
-.field input,.field select{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:1rem;font-family:inherit}
-.row{display:flex;gap:10px}.row>*{flex:1}
-.big{font-size:1.9rem;font-weight:800;color:var(--blue2)}
-.big small{font-size:1rem;color:var(--muted)}
-.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:
+    radial-gradient(700px 340px at 90% -5%, rgba(56,189,248,.14), transparent 60%),
+    radial-gradient(600px 300px at 0% 10%, rgba(45,212,191,.08), transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family:"IBM Plex Sans Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;
+  line-height:1.65; min-height:100vh;
+}
+button{font-family:inherit}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px 120px}
+
+/* ---------- Top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 4px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#0e3a5c,#0a2238);border:1px solid var(--line2);display:grid;place-items:center;box-shadow:var(--shadow)}
+.brand .logo svg{width:24px;height:24px}
+.brand h1{font-size:1.25rem;font-weight:700;letter-spacing:-.2px;line-height:1.2}
+.brand small{display:block;color:var(--ink3);font-size:.78rem;font-weight:500}
+.date-chip{font-size:.8rem;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 12px;white-space:nowrap}
+
+/* ---------- Hero ---------- */
+.hero{
+  margin-top:16px;border-radius:var(--r-lg);padding:22px 20px 20px;
+  background:linear-gradient(160deg,#0d2b47 0%,#0a1e33 55%,#081627 100%);
+  border:1px solid var(--line2);box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.hero::after{content:"";position:absolute;inset-inline-start:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.22),transparent 70%);pointer-events:none}
+.hero .label{font-size:.82rem;color:var(--ink2);font-weight:600;letter-spacing:.2px}
+.hero .row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:6px}
+.daily-num{font-size:3.1rem;font-weight:700;line-height:1.05;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+.daily-num small{font-size:1.05rem;font-weight:600;color:var(--ink2);letter-spacing:0}
+.hero .sub{color:var(--ink2);font-size:.9rem;margin-top:2px}
+.ring{position:relative;width:104px;height:104px;flex-shrink:0}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .val b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.ring .val span{display:block;font-size:.66rem;color:var(--ink3);line-height:1.1}
+.hero .meta{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.pill{font-size:.8rem;font-weight:600;color:var(--ink2);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:99px;padding:6px 11px}
+.pill b{color:var(--sky2);font-variant-numeric:tabular-nums}
+
+/* ---------- Stat strip ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:13px 14px 11px}
+.stat .t{font-size:.74rem;color:var(--ink3);font-weight:600}
+.stat .v{font-size:1.14rem;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:.75rem;color:var(--ink3);font-weight:500}
+.stat.teal .v{color:var(--teal)}
+.stat.sky .v{color:var(--sky2)}
+
+/* ---------- Sections ---------- */
+section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 18px;margin-top:14px}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:2px}
+.sec-head .num{font-size:.72rem;font-weight:700;color:var(--teal);letter-spacing:1px}
+.sec-head h2{font-size:1.06rem;font-weight:700}
+.sec-head .ico{margin-inline-start:auto;width:34px;height:34px;border-radius:11px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;flex-shrink:0}
+.sec-head .ico svg{width:18px;height:18px}
+.sec-sub{color:var(--ink3);font-size:.86rem;margin:2px 0 14px}
+
+/* ---------- Fields ---------- */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.82rem;color:var(--ink2);font-weight:600;margin-bottom:6px}
+.field input{
+  width:100%;background:var(--card3);color:var(--ink);
+  border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:12px 14px;font-size:1.02rem;font-family:inherit;font-variant-numeric:tabular-nums;
+  outline:none;transition:border-color .15s, box-shadow .15s;
+}
+.field input:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+.field input::placeholder{color:#5b7389}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+
+/* ---------- Switch ---------- */
+.switch{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card3);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 14px}
+.switch span{font-size:.92rem;font-weight:600}
+.switch small{display:block;color:var(--ink3);font-size:.78rem;font-weight:400}
+.switch input{width:22px;height:22px;accent-color:var(--teal);flex-shrink:0}
+
+/* ---------- List items ---------- */
+.item{display:flex;align-items:center;gap:12px;background:var(--card3);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 13px;margin-bottom:9px;transition:border-color .15s}
+.item.paid{opacity:.5}
+.item.paid .nm{ text-decoration:line-through; text-decoration-color:rgba(238,246,255,.6) }
+.check{width:24px;height:24px;border-radius:50%;border:2px solid var(--line2);background:transparent;cursor:pointer;flex-shrink:0;display:grid;place-items:center;color:transparent;font-size:.85rem;line-height:1}
+.check.on{background:var(--teal);border-color:var(--teal);color:#04241e;font-weight:700}
+.item .nm{flex:1;min-width:0;font-weight:600;font-size:.96rem}
+.item .nm small{display:block;color:var(--ink3);font-size:.76rem;font-weight:500}
+.chip{display:inline-block;font-size:.68rem;font-weight:700;border-radius:99px;padding:2px 8px;margin-inline-start:6px;vertical-align:middle}
+.chip.ess{background:rgba(45,212,191,.14);color:var(--teal)}
+.chip.sec{background:rgba(148,190,230,.12);color:var(--ink2)}
+.item .amt{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.item .amt small{display:block;color:var(--ink3);font-size:.7rem;font-weight:500;text-align:end}
+.del{background:none;border:none;color:#5b7389;font-size:1.25rem;cursor:pointer;padding:2px 6px;line-height:1}
+.del:active{color:var(--red)}
+.empty{color:var(--ink3);font-size:.88rem;text-align:center;padding:14px 0 6px;border:1px dashed var(--line2);border-radius:var(--r-md)}
+
+/* ---------- Add form ---------- */
+.addform{display:flex;gap:8px;margin-top:12px}
+.addform input{flex:2;min-width:0;background:var(--card3);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 12px;font-size:.95rem;font-family:inherit;outline:none}
+.addform input:focus{border-color:var(--sky)}
+.addform input.n{flex:1;min-width:96px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,var(--sky),var(--teal));color:#04121f;border:none;padding:11px 18px;border-radius:var(--r-sm);font-weight:700;font-size:.92rem;cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--sky2);border:1px solid var(--line2)}
+.btn.danger{background:transparent;color:var(--red);border:1px solid rgba(251,113,133,.35)}
+
+/* ---------- Summary ---------- */
+.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.95rem}
 .kv:last-child{border-bottom:none}
-.kv b{color:var(--blue2)}
+.kv span{color:var(--ink2)}
+.kv b{font-variant-numeric:tabular-nums}
 .kv .neg{color:var(--red)}
-.bar{height:12px;background:var(--card2);border-radius:99px;overflow:hidden;margin:10px 0 4px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:99px}
-.item{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
-.item input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
-.item .nm{flex:1}
-.item .nm small{display:block;color:var(--muted);font-size:.8rem}
-.item .amt{font-weight:700;white-space:nowrap}
-.item.paid{opacity:.55}.item.paid .nm{text-decoration:line-through}
-.del{background:none;border:none;color:var(--red);font-size:1.1rem;cursor:pointer;padding:4px}
-.btn{display:inline-block;background:linear-gradient(135deg,var(--blue),var(--teal));color:#04121f;border:none;padding:11px 18px;border-radius:12px;font-weight:700;font-size:.95rem;cursor:pointer;font-family:inherit}
-.btn.ghost{background:transparent;color:var(--blue2);border:1px solid var(--blue)}
-.btn.danger{background:transparent;color:var(--red);border:1px solid #5a2b2b}
-.btn.small{padding:8px 14px;font-size:.88rem}
-.addform{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.addform input{flex:2;min-width:120px;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit}
-.addform input.n{flex:1;min-width:90px}
-.alert{border-radius:12px;padding:12px;margin-top:12px;font-weight:700}
-.alert.ok{background:#0d3325;color:#86efac}
-.alert.warn{background:#3a2f07;color:#fde68a}
-.alert.bad{background:#3a1515;color:#fca5a5}
-.note{color:var(--muted);font-size:.85rem;margin-top:10px}
-.switch{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.switch input{width:20px;height:20px;accent-color:var(--teal)}
-footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:20px}
+.kv.total span{color:var(--ink);font-weight:700}
+.kv.total b{font-size:1.12rem;color:var(--sky2)}
+.verdict{border-radius:var(--r-md);padding:13px 14px;margin-top:14px;font-weight:600;font-size:.93rem;display:flex;gap:10px;align-items:flex-start;line-height:1.55}
+.verdict .dot{width:9px;height:9px;border-radius:50%;margin-top:7px;flex-shrink:0}
+.verdict.ok{background:rgba(74,222,128,.09);border:1px solid rgba(74,222,128,.25);color:#bbf7d0}
+.verdict.ok .dot{background:var(--green)}
+.verdict.warn{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.28);color:#fde68a}
+.verdict.warn .dot{background:var(--amber)}
+.verdict.bad{background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.3);color:#fecdd3}
+.verdict.bad .dot{background:var(--red)}
+.note{color:var(--ink3);font-size:.82rem;margin-top:12px}
+
+/* ---------- Sticky bottom bar ---------- */
+.bottombar{
+  position:fixed;bottom:0;inset-inline:0;z-index:10;
+  background:rgba(8,22,39,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+}
+.bottombar .in{max-width:620px;margin:0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bottombar .t{font-size:.78rem;color:var(--ink3)}
+.bottombar .v{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
+.bottombar .v small{font-size:.8rem;color:var(--ink2);font-weight:600}
+.bottombar .left{font-size:.82rem;color:var(--ink2);text-align:end}
+.bottombar .left b{display:block;color:var(--sky2);font-size:.95rem}
+footer{text-align:center;color:var(--ink3);font-size:.78rem;margin:22px 0 8px}
+.resetrow{display:flex;align-items:center;gap:12px;margin-top:16px}
+.resetrow span{color:var(--ink3);font-size:.82rem}
+@media (max-width:380px){.daily-num{font-size:2.6rem}.ring{width:92px;height:92px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-  <div class="mark">DH</div>
-  <h1>مصروفي</h1>
-  <p>دخلك، احتياطيّك، احتياجاتك، والسلف — ومصروفك اليومي حتى آخر الشهر.</p>
-</header>
 
-<section class="card">
-  <h2>الدخل الشهري</h2>
-  <p class="sub">المبلغ الذي تتوقع استلامه هذا الشهر.</p>
-  <div class="row">
-    <div class="field"><label>الدخل (درهم)</label><input id="income" type="number" min="0" inputmode="numeric"></div>
-    <div class="field"><label>يوم استلام الفلوس (1-31)</label><input id="payday" type="number" min="1" max="31" inputmode="numeric"></div>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M5 6v3a7 7 0 0 0 14 0V6"/><path d="M12 16v5"/><path d="M8 21h8"/></svg>
+      </div>
+      <div>
+        <h1>مصروفي</h1>
+        <small>حساب مصروف الشهر</small>
+      </div>
+    </div>
+    <div class="date-chip" id="todayDate">—</div>
   </div>
-  <div class="kv"><span>الأيام المتبقية حتى الراتب</span><b id="daysLeft">—</b></div>
-</section>
 
-<section class="card">
-  <h2>الاحتياطي</h2>
-  <p class="sub">يُخصم أولاً قبل كل شيء، ولا يُمسّ إلا للضرورة.</p>
-  <div class="field"><label>مبلغ الاحتياطي (درهم)</label><input id="reserve" type="number" min="0" inputmode="numeric"></div>
-  <div class="switch"><span>اخصم الاحتياطي أولاً</span><input id="reserveOn" type="checkbox"></div>
-</section>
-
-<section class="card">
-  <h2>الاحتياجات</h2>
-  <p class="sub">ما تحتاجه هذا الشهر — علّم ما دفعته، واحذف ما لم يعد لازماً.</p>
-  <div id="needsList"></div>
-  <div class="addform">
-    <input id="needName" placeholder="اسم الحاجة (مثال: أكل)">
-    <input id="needAmt" class="n" type="number" min="0" inputmode="numeric" placeholder="المبلغ">
-    <button class="btn small" onclick="App.addNeed()">+ إضافة</button>
+  <!-- Hero: daily budget -->
+  <div class="hero">
+    <div class="label">مصروفك اليومي حتى الراتب</div>
+    <div class="row">
+      <div>
+        <div class="daily-num"><span id="daily">0</span> <small>درهم / يوم</small></div>
+        <div class="sub" id="heroSub">أدخل يوم استلام الفلوس لحساب الأيام المتبقية</div>
+      </div>
+      <div class="ring">
+        <svg width="104" height="104" viewBox="0 0 104 104">
+          <circle cx="52" cy="52" r="45" fill="none" stroke="rgba(148,190,230,.15)" stroke-width="9"/>
+          <circle id="ringFg" cx="52" cy="52" r="45" fill="none" stroke="url(#rg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="282.7"/>
+          <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#2dd4bf"/></linearGradient></defs>
+        </svg>
+        <div class="val"><div><b id="spentPct">0%</b><span>من دخلك<br>مخصوم</span></div></div>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="pill">المتبقي لك: <b id="sLeftHero">0 درهم</b></span>
+      <span class="pill">الأيام المتبقية: <b id="daysLeft">—</b></span>
+    </div>
   </div>
-  <div class="kv" style="margin-top:10px"><span>مجموع الاحتياجات</span><b id="needsTotal">0 درهم</b></div>
-  <div class="kv"><span>المتبقي منها (غير المدفوع)</span><b id="needsLeft">0 درهم</b></div>
-</section>
 
-<section class="card">
-  <h2>السلف والقروض</h2>
-  <p class="sub">كل سلفة أو قرض: قسطها الشهري يُخصم من دخلك.</p>
-  <div id="loansList"></div>
-  <div class="addform">
-    <input id="loanName" placeholder="الاسم (مثال: Wafasalaf)">
-    <input id="loanInst" class="n" type="number" min="0" inputmode="numeric" placeholder="القسط الشهري">
-    <button class="btn small" onclick="App.addLoan()">+ إضافة</button>
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><div class="t">الدخل الشهري</div><div class="v" id="sIncome">0 <small>درهم</small></div></div>
+    <div class="stat teal"><div class="t">الاحتياطي</div><div class="v" id="sReserveStat">0 <small>درهم</small></div></div>
+    <div class="stat sky"><div class="t">احتياجات متبقية</div><div class="v" id="needsLeftStat">0 <small>درهم</small></div></div>
   </div>
-  <div class="kv" style="margin-top:10px"><span>مجموع الأقساط الشهرية</span><b id="loansTotal">0 درهم</b></div>
-</section>
 
-<section class="card" id="summary">
-  <h2>كيف أمرّر شهري؟</h2>
-  <p class="sub">الحساب النهائي — يتحدث تلقائياً مع كل تغيير.</p>
-  <div class="kv"><span>الدخل</span><b id="sIncome">0 درهم</b></div>
-  <div class="kv"><span>− الاحتياطي</span><b class="neg" id="sReserve">0 درهم</b></div>
-  <div class="kv"><span>− الاحتياجات المتبقية</span><b class="neg" id="sNeeds">0 درهم</b></div>
-  <div class="kv"><span>− أقساط السلف</span><b class="neg" id="sLoans">0 درهم</b></div>
-  <div class="kv"><span>المتبقي لك</span><b id="sLeft">0 درهم</b></div>
-  <div style="text-align:center;margin-top:14px">
-    <div style="color:var(--muted)">مصروفك اليومي حتى الراتب</div>
-    <div class="big"><span id="daily">0</span> <small>درهم / يوم</small></div>
+  <!-- Income -->
+  <section class="card">
+    <div class="sec-head"><span class="num">01</span><h2>الدخل الشهري</h2>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 10h20"/><circle cx="17" cy="15" r="1.4" fill="#7dd3fc" stroke="none"/></svg></span>
+    </div>
+    <p class="sec-sub">المبلغ الذي تتوقع استلامه هذا الشهر.</p>
+    <div class="row">
+      <div class="field"><label>الدخل (درهم)</label><input id="income" type="number" min="0" inputmode="numeric" placeholder="2900"></div>
+      <div class="field"><label>يوم استلام الفلوس (1-31)</label><input id="payday" type="number" min="1" max="31" inputmode="numeric" placeholder="مثال: 5"></div>
+    </div>
+  </section>
+
+  <!-- Reserve -->
+  <section class="card">
+    <div class="sec-head"><span class="num">02</span><h2>الاحتياطي</h2>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+    </div>
+    <p class="sec-sub">يُخصم أولاً قبل كل شيء، ولا يُمسّ إلا للضرورة.</p>
+    <div class="field"><label>مبلغ الاحتياطي (درهم)</label><input id="reserve" type="number" min="0" inputmode="numeric" placeholder="1000"></div>
+    <div class="switch"><div><span>اخصم الاحتياطي أولاً</span><small>يُحسب الاحتياطي قبل الاحتياجات والسلف</small></div><input id="reserveOn" type="checkbox"></div>
+  </section>
+
+  <!-- Needs -->
+  <section class="card">
+    <div class="sec-head"><span class="num">03</span><h2>الاحتياجات</h2>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span>
+    </div>
+    <p class="sec-sub">ما تحتاجه هذا الشهر — اضغط الدائرة عند الدفع.</p>
+    <div id="needsList"></div>
+    <div class="addform">
+      <input id="needName" placeholder="اسم الحاجة (مثال: أكل)">
+      <input id="needAmt" class="n" type="number" min="0" inputmode="numeric" placeholder="المبلغ">
+      <button class="btn" onclick="App.addNeed()">+ إضافة</button>
+    </div>
+    <div style="margin-top:14px">
+      <div class="kv"><span>مجموع الاحتياجات</span><b id="needsTotal">0 درهم</b></div>
+      <div class="kv"><span>المتبقي منها (غير المدفوع)</span><b id="needsLeft">0 درهم</b></div>
+    </div>
+  </section>
+
+  <!-- Loans -->
+  <section class="card">
+    <div class="sec-head"><span class="num">04</span><h2>السلف والقروض</h2>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+    </div>
+    <p class="sec-sub">كل سلفة أو قرض — قسطها الشهري يُخصم من دخلك.</p>
+    <div id="loansList"></div>
+    <div class="addform">
+      <input id="loanName" placeholder="الاسم (مثال: Wafasalaf)">
+      <input id="loanInst" class="n" type="number" min="0" inputmode="numeric" placeholder="القسط الشهري">
+      <button class="btn" onclick="App.addLoan()">+ إضافة</button>
+    </div>
+    <div style="margin-top:14px">
+      <div class="kv"><span>مجموع الأقساط الشهرية</span><b id="loansTotal">0 درهم</b></div>
+    </div>
+  </section>
+
+  <!-- Summary -->
+  <section class="card">
+    <div class="sec-head"><span class="num">05</span><h2>كيف أمرّر شهري؟</h2>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>
+    </div>
+    <p class="sec-sub">الحساب النهائي — يتحدث تلقائياً مع كل تغيير.</p>
+    <div class="kv"><span>الدخل</span><b id="sIncome2">0 درهم</b></div>
+    <div class="kv"><span>− الاحتياطي</span><b class="neg" id="sReserve">0 درهم</b></div>
+    <div class="kv"><span>− الاحتياجات المتبقية</span><b class="neg" id="sNeeds">0 درهم</b></div>
+    <div class="kv"><span>− أقساط السلف</span><b class="neg" id="sLoans">0 درهم</b></div>
+    <div class="kv total"><span>المتبقي لك</span><b id="sLeft">0 درهم</b></div>
+    <div id="verdict"></div>
+    <p class="note">نصيحة: إذا كان مصروفك اليومي أقل من 30 درهماً، راجع الاحتياجات الثانوية أولاً قبل المساس بالاحتياطي.</p>
+  </section>
+
+  <div class="resetrow">
+    <button class="btn ghost" onclick="App.resetAll()">إعادة تعيين الكل</button>
+    <span>يُحفظ كل شيء تلقائياً على جهازك.</span>
   </div>
-  <div class="bar"><i id="spentBar" style="width:0%"></i></div>
-  <div class="kv"><span>نسبة ما خُصم من دخلك</span><b id="spentPct">0%</b></div>
-  <div id="verdict"></div>
-  <p class="note">نصيحة: إذا كان مصروفك اليومي أقل من 30 درهماً، راجع الاحتياجات الثانوية أولاً قبل المساس بالاحتياطي.</p>
-</section>
-
-<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
-  <button class="btn ghost small" onclick="App.resetAll()">إعادة تعيين الكل</button>
-  <span style="color:var(--muted);font-size:.85rem;align-self:center">يُحفظ كل شيء تلقائياً على جهازك.</span>
+  <footer>مصروفي — بسيط، بلا حسابات، بلا إحصائيات زائدة.</footer>
 </div>
-<footer>مصروفي — بسيط، بلا حسابات، بلا إحصائيات زائدة.</footer>
-</div>
+
+<!-- Sticky bottom bar -->
+<div class="bottombar"><div class="in">
+  <div><div class="t">مصروفك اليومي</div><div class="v"><span id="dailyBar">0</span> <small>درهم / يوم</small></div></div>
+  <div class="left">المتبقي لك<b id="sLeftBar">0 درهم</b></div>
+</div></div>
 
 <script>
 const KEY="masroufi_v1";
@@ -145,6 +311,7 @@ let S;
 try{ S={...DEF, ...(JSON.parse(localStorage.getItem(KEY))||{})}; }catch(e){ S={...DEF}; }
 const $=id=>document.getElementById(id);
 const dh=n=> (Math.round(n*100)/100).toLocaleString("en-US")+" درهم";
+const num=n=> Math.round(n).toLocaleString("en-US");
 function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
 function daysLeft(){
   if(!S.payday) return null;
@@ -157,44 +324,52 @@ function render(){
   $("income").value=S.income||""; $("payday").value=S.payday||"";
   $("reserve").value=S.reserve||""; $("reserveOn").checked=!!S.reserveOn;
   const dl=daysLeft();
-  $("daysLeft").textContent = dl==null ? "أدخل يوم الاستلام" : dl+" يوم";
+  $("daysLeft").textContent = dl==null ? "—" : dl+" يوم";
+  $("heroSub").textContent = dl==null ? "أدخل يوم استلام الفلوس لحساب الأيام المتبقية" : "حتى يوم استلام الراتب — "+dl+" يوم متبقية";
   // needs
   $("needsList").innerHTML = S.needs.map((n,i)=>`
     <div class="item ${n.paid?"paid":""}">
-      <input type="checkbox" ${n.paid?"checked":""} onchange="App.toggleNeed(${i})" aria-label="مدفوع">
-      <div class="nm">${esc(n.name)}<small>${n.essential?"ضروري":"ثانوي"}${n.paid?" · مدفوع":""}</small></div>
+      <button class="check ${n.paid?"on":""}" onclick="App.toggleNeed(${i})" aria-label="مدفوع">✓</button>
+      <div class="nm">${esc(n.name)}<span class="chip ${n.essential?"ess":"sec"}">${n.essential?"ضروري":"ثانوي"}</span><small>${n.paid?"مدفوع":"غير مدفوع"}</small></div>
       <span class="amt">${dh(n.amount)}</span>
       <button class="del" onclick="App.delNeed(${i})" aria-label="حذف">×</button>
-    </div>`).join("") || '<p class="note">لا احتياجات بعد — أضف أول حاجة.</p>';
+    </div>`).join("") || '<div class="empty">لا احتياجات بعد — أضف أول حاجة.</div>';
   const needsTotal=S.needs.reduce((a,n)=>a+n.amount,0);
   const needsLeft=S.needs.filter(n=>!n.paid).reduce((a,n)=>a+n.amount,0);
   $("needsTotal").textContent=dh(needsTotal); $("needsLeft").textContent=dh(needsLeft);
+  $("needsLeftStat").innerHTML=num(needsLeft)+" <small>درهم</small>";
   // loans
   $("loansList").innerHTML = S.loans.map((l,i)=>`
     <div class="item">
       <div class="nm">${esc(l.name)}<small>المجموع: ${l.total?dh(l.total):"—"}${l.months?` · ${l.months} شهر`:""}</small></div>
-      <span class="amt">${l.installment?dh(l.installment)+" / شهر":"أدخل القسط"}</span>
+      <span class="amt">${l.installment?dh(l.installment):"أدخل القسط"}${l.installment?"<small>في الشهر</small>":""}</span>
       <button class="del" onclick="App.delLoan(${i})" aria-label="حذف">×</button>
-    </div>`).join("") || '<p class="note">لا سلف — أضف سلفة عند الحاجة.</p>';
+    </div>`).join("") || '<div class="empty">لا سلف — أضف سلفة عند الحاجة.</div>';
   const loansTotal=S.loans.reduce((a,l)=>a+(+l.installment||0),0);
   $("loansTotal").textContent=dh(loansTotal);
   // summary
   const reserve=S.reserveOn?(+S.reserve||0):0;
   const left=(+S.income||0)-reserve-needsLeft-loansTotal;
   const daily=(dl&&dl>0)? Math.max(0,left/dl) : left;
-  $("sIncome").textContent=dh(S.income||0);
+  $("sIncome").innerHTML=num(S.income||0)+" <small>درهم</small>";
+  $("sIncome2").textContent=dh(S.income||0);
   $("sReserve").textContent="− "+dh(reserve);
+  $("sReserveStat").innerHTML=num(reserve)+" <small>درهم</small>";
   $("sNeeds").textContent="− "+dh(needsLeft);
   $("sLoans").textContent="− "+dh(loansTotal);
   $("sLeft").textContent=dh(left);
-  $("sLeft").style.color=left<0?"var(--red)":"var(--blue2)";
-  $("daily").textContent=Math.floor(daily).toLocaleString("en-US");
+  $("sLeft").style.color=left<0?"var(--red)":"var(--sky2)";
+  $("sLeftHero").textContent=dh(left);
+  $("sLeftBar").textContent=dh(left);
+  $("daily").textContent=num(Math.max(0,daily));
+  $("dailyBar").textContent=num(Math.max(0,daily));
   const pct=S.income? Math.min(100,Math.max(0,((+S.income-left)/(+S.income))*100)) : 0;
-  $("spentBar").style.width=pct+"%"; $("spentPct").textContent=Math.round(pct)+"%";
+  $("spentPct").textContent=Math.round(pct)+"%";
+  $("ringFg").style.strokeDashoffset=(282.7*(1-pct/100)).toFixed(1);
   const v=$("verdict");
-  if(left<0) v.innerHTML='<div class="alert bad">تجاوزت دخلك بـ '+dh(-left)+' — احذف أو أجّل حاجة ثانوية قبل أي شيء آخر.</div>';
-  else if(daily<30) v.innerHTML='<div class="alert warn">مصروفك اليومي ضيق ('+Math.floor(daily)+' درهم) — انتبه للمصاريف الثانوية.</div>';
-  else v.innerHTML='<div class="alert ok">ماشي مزيان — مصروفك اليومي '+Math.floor(daily)+' درهم، واحتياطيّك محفوظ.</div>';
+  if(left<0) v.innerHTML='<div class="verdict bad"><span class="dot"></span><span>تجاوزت دخلك بـ '+dh(-left)+' — احذف أو أجّل حاجة ثانوية قبل أي شيء آخر.</span></div>';
+  else if(daily<30) v.innerHTML='<div class="verdict warn"><span class="dot"></span><span>مصروفك اليومي ضيق ('+num(daily)+' درهم) — انتبه للمصاريف الثانوية.</span></div>';
+  else v.innerHTML='<div class="verdict ok"><span class="dot"></span><span>ماشي مزيان — مصروفك اليومي '+num(daily)+' درهم، واحتياطيّك محفوظ.</span></div>';
   save();
 }
 function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -220,6 +395,7 @@ const App={
   $(id).addEventListener("input", e=>{ S[id]=e.target.value===""?"":+e.target.value; render(); });
 });
 $("reserveOn").addEventListener("change", e=>{ S.reserveOn=e.target.checked; render(); });
+try{ $("todayDate").textContent=new Intl.DateTimeFormat("ar",{weekday:"long",day:"numeric",month:"long"}).format(new Date()); }catch(e){}
 render();
 </script>
 </body>
