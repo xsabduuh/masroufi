@@ -344,6 +344,7 @@ function render(){
   $("income").value=S.income||""; $("payday").value=S.payday||"";
   $("reserve").value=S.reserve||""; $("reserveOn").checked=!!S.reserveOn;
   $("avance").value=S.avance||"";
+  const av=+S.avance||0;
   const dl=daysLeft();
   $("daysLeft").textContent = dl==null ? "—" : dl+" يوم";
   $("heroSub").textContent = dl==null ? "أدخل يوم استلام الفلوس لحساب الأيام المتبقية" : "حتى يوم استلام الراتب — "+dl+" يوم متبقية";
@@ -371,7 +372,6 @@ function render(){
   const loansTotal=S.loans.reduce((a,l)=>a+effInst(l),0);
   $("loansTotal").textContent=dh(loansTotal);
   // avance: part of the salary, received early and deducted at payday
-  const av=+S.avance||0;
   $("netPay").textContent=dh(Math.max(0,(+S.income||0)-av));
   // summary
   const reserve=S.reserveOn?(+S.reserve||0):0;
