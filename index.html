@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<meta name="description" content="مصروفي — حساب مصروف الشهر: الدخل، الاحتياطي، الاحتياجات، السلف، ومصروفك اليومي.">
+<title>مصروفي — حساب مصروف الشهر</title>
+<style>
+:root{--bg:#071426;--card:#0e2547;--card2:#14315c;--blue:#38bdf8;--blue2:#7dd3fc;--teal:#2dd4bf;--text:#eaf4ff;--muted:#9db8d6;--line:#1d3f68;--green:#4ade80;--red:#f87171;--orange:#fbbf24}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+header{text-align:center;padding:18px 0 6px}
+header .mark{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--blue),var(--teal));display:grid;place-items:center;margin:0 auto 10px;font-size:1.7rem;color:#04121f;font-weight:800}
+header h1{font-size:1.6rem}
+header p{color:var(--muted);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.card h2{font-size:1.1rem;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:.88rem;margin-bottom:12px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:.88rem;color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:1rem;font-family:inherit}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.big{font-size:1.9rem;font-weight:800;color:var(--blue2)}
+.big small{font-size:1rem;color:var(--muted)}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.kv:last-child{border-bottom:none}
+.kv b{color:var(--blue2)}
+.kv .neg{color:var(--red)}
+.bar{height:12px;background:var(--card2);border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:99px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.item input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
+.item .nm{flex:1}
+.item .nm small{display:block;color:var(--muted);font-size:.8rem}
+.item .amt{font-weight:700;white-space:nowrap}
+.item.paid{opacity:.55}.item.paid .nm{text-decoration:line-through}
+.del{background:none;border:none;color:var(--red);font-size:1.1rem;cursor:pointer;padding:4px}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--blue),var(--teal));color:#04121f;border:none;padding:11px 18px;border-radius:12px;font-weight:700;font-size:.95rem;cursor:pointer;font-family:inherit}
+.btn.ghost{background:transparent;color:var(--blue2);border:1px solid var(--blue)}
+.btn.danger{background:transparent;color:var(--red);border:1px solid #5a2b2b}
+.btn.small{padding:8px 14px;font-size:.88rem}
+.addform{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.addform input{flex:2;min-width:120px;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit}
+.addform input.n{flex:1;min-width:90px}
+.alert{border-radius:12px;padding:12px;margin-top:12px;font-weight:700}
+.alert.ok{background:#0d3325;color:#86efac}
+.alert.warn{background:#3a2f07;color:#fde68a}
+.alert.bad{background:#3a1515;color:#fca5a5}
+.note{color:var(--muted);font-size:.85rem;margin-top:10px}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.switch input{width:20px;height:20px;accent-color:var(--teal)}
+footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="mark">DH</div>
+  <h1>مصروفي</h1>
+  <p>دخلك، احتياطيّك، احتياجاتك، والسلف — ومصروفك اليومي حتى آخر الشهر.</p>
+</header>
+
+<section class="card">
+  <h2>الدخل الشهري</h2>
+  <p class="sub">المبلغ الذي تتوقع استلامه هذا الشهر.</p>
+  <div class="row">
+    <div class="field"><label>الدخل (درهم)</label><input id="income" type="number" min="0" inputmode="numeric"></div>
+    <div class="field"><label>يوم استلام الفلوس (1-31)</label><input id="payday" type="number" min="1" max="31" inputmode="numeric"></div>
+  </div>
+  <div class="kv"><span>الأيام المتبقية حتى الراتب</span><b id="daysLeft">—</b></div>
+</section>
+
+<section class="card">
+  <h2>الاحتياطي</h2>
+  <p class="sub">يُخصم أولاً قبل كل شيء، ولا يُمسّ إلا للضرورة.</p>
+  <div class="field"><label>مبلغ الاحتياطي (درهم)</label><input id="reserve" type="number" min="0" inputmode="numeric"></div>
+  <div class="switch"><span>اخصم الاحتياطي أولاً</span><input id="reserveOn" type="checkbox"></div>
+</section>
+
+<section class="card">
+  <h2>الاحتياجات</h2>
+  <p class="sub">ما تحتاجه هذا الشهر — علّم ما دفعته، واحذف ما لم يعد لازماً.</p>
+  <div id="needsList"></div>
+  <div class="addform">
+    <input id="needName" placeholder="اسم الحاجة (مثال: أكل)">
+    <input id="needAmt" class="n" type="number" min="0" inputmode="numeric" placeholder="المبلغ">
+    <button class="btn small" onclick="App.addNeed()">+ إضافة</button>
+  </div>
+  <div class="kv" style="margin-top:10px"><span>مجموع الاحتياجات</span><b id="needsTotal">0 درهم</b></div>
+  <div class="kv"><span>المتبقي منها (غير المدفوع)</span><b id="needsLeft">0 درهم</b></div>
+</section>
+
+<section class="card">
+  <h2>السلف والقروض</h2>
+  <p class="sub">كل سلفة أو قرض: قسطها الشهري يُخصم من دخلك.</p>
+  <div id="loansList"></div>
+  <div class="addform">
+    <input id="loanName" placeholder="الاسم (مثال: Wafasalaf)">
+    <input id="loanInst" class="n" type="number" min="0" inputmode="numeric" placeholder="القسط الشهري">
+    <button class="btn small" onclick="App.addLoan()">+ إضافة</button>
+  </div>
+  <div class="kv" style="margin-top:10px"><span>مجموع الأقساط الشهرية</span><b id="loansTotal">0 درهم</b></div>
+</section>
+
+<section class="card" id="summary">
+  <h2>كيف أمرّر شهري؟</h2>
+  <p class="sub">الحساب النهائي — يتحدث تلقائياً مع كل تغيير.</p>
+  <div class="kv"><span>الدخل</span><b id="sIncome">0 درهم</b></div>
+  <div class="kv"><span>− الاحتياطي</span><b class="neg" id="sReserve">0 درهم</b></div>
+  <div class="kv"><span>− الاحتياجات المتبقية</span><b class="neg" id="sNeeds">0 درهم</b></div>
+  <div class="kv"><span>− أقساط السلف</span><b class="neg" id="sLoans">0 درهم</b></div>
+  <div class="kv"><span>المتبقي لك</span><b id="sLeft">0 درهم</b></div>
+  <div style="text-align:center;margin-top:14px">
+    <div style="color:var(--muted)">مصروفك اليومي حتى الراتب</div>
+    <div class="big"><span id="daily">0</span> <small>درهم / يوم</small></div>
+  </div>
+  <div class="bar"><i id="spentBar" style="width:0%"></i></div>
+  <div class="kv"><span>نسبة ما خُصم من دخلك</span><b id="spentPct">0%</b></div>
+  <div id="verdict"></div>
+  <p class="note">نصيحة: إذا كان مصروفك اليومي أقل من 30 درهماً، راجع الاحتياجات الثانوية أولاً قبل المساس بالاحتياطي.</p>
+</section>
+
+<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+  <button class="btn ghost small" onclick="App.resetAll()">إعادة تعيين الكل</button>
+  <span style="color:var(--muted);font-size:.85rem;align-self:center">يُحفظ كل شيء تلقائياً على جهازك.</span>
+</div>
+<footer>مصروفي — بسيط، بلا حسابات، بلا إحصائيات زائدة.</footer>
+</div>
+
+<script>
+const KEY="masroufi_v1";
+const DEF={
+  income:2900, payday:"", reserve:1000, reserveOn:true,
+  needs:[
+    {name:"أكل", amount:600, essential:true, paid:false},
+    {name:"نقل", amount:240, essential:true, paid:false},
+    {name:"بوش", amount:200, essential:true, paid:false},
+    {name:"ملابس", amount:820, essential:false, paid:false}
+  ],
+  loans:[{name:"Wafasalaf", total:5000, months:13, installment:"", paid:false}]
+};
+let S;
+try{ S={...DEF, ...(JSON.parse(localStorage.getItem(KEY))||{})}; }catch(e){ S={...DEF}; }
+const $=id=>document.getElementById(id);
+const dh=n=> (Math.round(n*100)/100).toLocaleString("en-US")+" درهم";
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function daysLeft(){
+  if(!S.payday) return null;
+  const now=new Date(); let y=now.getFullYear(), m=now.getMonth();
+  let target=new Date(y,m,Math.min(S.payday,28));
+  if(target<=now){ target=new Date(y,m+1,Math.min(S.payday,28)); }
+  return Math.ceil((target-now)/86400000);
+}
+function render(){
+  $("income").value=S.income||""; $("payday").value=S.payday||"";
+  $("reserve").value=S.reserve||""; $("reserveOn").checked=!!S.reserveOn;
+  const dl=daysLeft();
+  $("daysLeft").textContent = dl==null ? "أدخل يوم الاستلام" : dl+" يوم";
+  // needs
+  $("needsList").innerHTML = S.needs.map((n,i)=>`
+    <div class="item ${n.paid?"paid":""}">
+      <input type="checkbox" ${n.paid?"checked":""} onchange="App.toggleNeed(${i})" aria-label="مدفوع">
+      <div class="nm">${esc(n.name)}<small>${n.essential?"ضروري":"ثانوي"}${n.paid?" · مدفوع":""}</small></div>
+      <span class="amt">${dh(n.amount)}</span>
+      <button class="del" onclick="App.delNeed(${i})" aria-label="حذف">×</button>
+    </div>`).join("") || '<p class="note">لا احتياجات بعد — أضف أول حاجة.</p>';
+  const needsTotal=S.needs.reduce((a,n)=>a+n.amount,0);
+  const needsLeft=S.needs.filter(n=>!n.paid).reduce((a,n)=>a+n.amount,0);
+  $("needsTotal").textContent=dh(needsTotal); $("needsLeft").textContent=dh(needsLeft);
+  // loans
+  $("loansList").innerHTML = S.loans.map((l,i)=>`
+    <div class="item">
+      <div class="nm">${esc(l.name)}<small>المجموع: ${l.total?dh(l.total):"—"}${l.months?` · ${l.months} شهر`:""}</small></div>
+      <span class="amt">${l.installment?dh(l.installment)+" / شهر":"أدخل القسط"}</span>
+      <button class="del" onclick="App.delLoan(${i})" aria-label="حذف">×</button>
+    </div>`).join("") || '<p class="note">لا سلف — أضف سلفة عند الحاجة.</p>';
+  const loansTotal=S.loans.reduce((a,l)=>a+(+l.installment||0),0);
+  $("loansTotal").textContent=dh(loansTotal);
+  // summary
+  const reserve=S.reserveOn?(+S.reserve||0):0;
+  const left=(+S.income||0)-reserve-needsLeft-loansTotal;
+  const daily=(dl&&dl>0)? Math.max(0,left/dl) : left;
+  $("sIncome").textContent=dh(S.income||0);
+  $("sReserve").textContent="− "+dh(reserve);
+  $("sNeeds").textContent="− "+dh(needsLeft);
+  $("sLoans").textContent="− "+dh(loansTotal);
+  $("sLeft").textContent=dh(left);
+  $("sLeft").style.color=left<0?"var(--red)":"var(--blue2)";
+  $("daily").textContent=Math.floor(daily).toLocaleString("en-US");
+  const pct=S.income? Math.min(100,Math.max(0,((+S.income-left)/(+S.income))*100)) : 0;
+  $("spentBar").style.width=pct+"%"; $("spentPct").textContent=Math.round(pct)+"%";
+  const v=$("verdict");
+  if(left<0) v.innerHTML='<div class="alert bad">تجاوزت دخلك بـ '+dh(-left)+' — احذف أو أجّل حاجة ثانوية قبل أي شيء آخر.</div>';
+  else if(daily<30) v.innerHTML='<div class="alert warn">مصروفك اليومي ضيق ('+Math.floor(daily)+' درهم) — انتبه للمصاريف الثانوية.</div>';
+  else v.innerHTML='<div class="alert ok">ماشي مزيان — مصروفك اليومي '+Math.floor(daily)+' درهم، واحتياطيّك محفوظ.</div>';
+  save();
+}
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+const App={
+  addNeed(){
+    const name=$("needName").value.trim(), amt=+$("needAmt").value;
+    if(!name||!amt){ alert("اكتب اسم الحاجة ومبلغها."); return; }
+    S.needs.push({name, amount:amt, essential:true, paid:false});
+    $("needName").value=""; $("needAmt").value=""; render();
+  },
+  toggleNeed(i){ S.needs[i].paid=!S.needs[i].paid; render(); },
+  delNeed(i){ if(confirm("حذف هذه الحاجة؟")){ S.needs.splice(i,1); render(); } },
+  addLoan(){
+    const name=$("loanName").value.trim(), inst=+$("loanInst").value;
+    if(!name){ alert("اكتب اسم السلفة."); return; }
+    S.loans.push({name, total:"", months:"", installment:inst||""});
+    $("loanName").value=""; $("loanInst").value=""; render();
+  },
+  delLoan(i){ if(confirm("حذف هذه السلفة؟")){ S.loans.splice(i,1); render(); } },
+  resetAll(){ if(confirm("إعادة تعيين كل شيء؟ ستفقد كل البيانات.")){ localStorage.removeItem(KEY); location.reload(); } }
+};
+["income","payday","reserve"].forEach(id=>{
+  $(id).addEventListener("input", e=>{ S[id]=e.target.value===""?"":+e.target.value; render(); });
+});
+$("reserveOn").addEventListener("change", e=>{ S.reserveOn=e.target.checked; render(); });
+render();
+</script>
+</body>
+</html>
