@@ -43,6 +43,7 @@
     <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
     <symbol id="i-banknote" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01"/><path d="M18 12h.01"/></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v-4"/><path d="M12 17V7"/><path d="M17 13v-2"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
   </defs>
 </svg>
@@ -97,6 +98,15 @@
   </div>
 
 
+  <!-- Follow today -->
+  <section class="card follow-card">
+    <div class="sec-head"><h2>متابعة اليوم</h2>
+      <span class="ico" style="color:#2dd4bf"><svg class="ic"><use href="#i-check"/></svg></span>
+    </div>
+    <p class="sec-sub">ما عليك اليوم من خطتك — اضغط لتعليم ما أنجزته.</p>
+    <div id="todayFollow"></div>
+  </section>
+
   <!-- 09 Summary -->
   <section class="card">
     <div class="sec-head"><h2>الخلاصة: كيف أمرّر شهري؟</h2>
@@ -120,6 +130,19 @@
   <footer>مصروفي v7 — يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
   </div>
 
+  <div class="tab-page" id="page-plan">
+  <!-- Plan -->
+  <section class="card">
+    <div class="sec-head"><h2>خطتي الشهرية</h2>
+      <span class="ico" style="color:#6ee7b7"><svg class="ic"><use href="#i-target"/></svg></span>
+    </div>
+    <p class="sec-sub">ضع خطتك مرة واحدة هنا، ثم اتبعها كل شهر. زر «شهر جديد» يعيد المتابعة من صفر دون أن يمسح الخطة.</p>
+    <div id="planBody"></div>
+    <div style="margin-top:16px"><button class="btn" onclick="App.newMonth()">شهر جديد — إعادة المتابعة من صفر</button></div>
+    <p class="note">شهر جديد يعيد: المصاريف الشهرية تصبح غير مدفوعة، مصاريف «مرة واحدة» تُحذف، دخل inDrive يُمسح، واستلام الراتب يُلغى. الديون والاحتياطي والخطة تبقى كما هي.</p>
+  </section>
+  </div>
+
   <div class="tab-page" id="page-income">
   <!-- 01 Income -->
   <section class="card">
@@ -137,6 +160,7 @@
     </div>
     <div class="field"><label>خصومات الشهر (أيام غياب أو غيرها — درهم)</label><input id="deductions" type="number" min="0" inputmode="numeric" placeholder="0"></div>
     <div class="kv"><span>راتبك الصافي عند الاستلام</span><b id="netPay">0 درهم</b></div>
+    <button class="btn ghost" id="salaryGotBtn" onclick="App.toggleSalaryGot()" style="margin-top:12px">لم أستلم الراتب بعد</button>
   </section>
 
   <!-- 02 inDrive -->
@@ -182,6 +206,7 @@
       <input id="needName" placeholder="اسم المصروف (مثال: بنزين)">
       <input id="needAmt" class="n" type="number" min="0" inputmode="numeric" placeholder="المبلغ">
       <select id="needKind"><option value="ضروري">ضروري</option><option value="ثانوي">ثانوي</option></select>
+      <select id="needRec"><option value="monthly">شهري</option><option value="once">مرة واحدة</option></select>
       <button class="btn" onclick="App.addNeed()"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
     </div>
     <div class="quick" id="needQuick"></div>
@@ -302,6 +327,7 @@
   <div class="status"><span>المتبقي لك: <b id="sLeftBar">0 درهم</b></span><span>مصروفك اليومي: <b id="dailyBar">—</b> درهم</span></div>
   <nav>
     <button data-tab="home" class="active" onclick="App.go('home')"><svg class="ic"><use href="#i-home"/></svg><span>الرئيسية</span></button>
+    <button data-tab="plan" onclick="App.go('plan')"><svg class="ic"><use href="#i-list"/></svg><span>خطتي</span></button>
     <button data-tab="income" onclick="App.go('income')"><svg class="ic"><use href="#i-wallet"/></svg><span>الدخل</span></button>
     <button data-tab="needs" onclick="App.go('needs')"><svg class="ic"><use href="#i-receipt"/></svg><span>المصاريف</span></button>
     <button data-tab="debts" onclick="App.go('debts')"><svg class="ic"><use href="#i-trend"/></svg><span>الديون</span></button>

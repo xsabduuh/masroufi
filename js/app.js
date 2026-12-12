@@ -10,8 +10,16 @@ var App={
   addNeed:function(){
     var name=$("needName").value.trim(), amt=+$("needAmt").value;
     if(!name||!amt){ alert("اكتب اسم المصروف ومبلغه."); return; }
-    S.needs.push({name:name,amount:amt,kind:$("needKind").value,paid:false});
+    S.needs.push({name:name,amount:amt,kind:$("needKind").value,paid:false,rec:$("needRec").value==="once"?false:true});
     $("needName").value=""; $("needAmt").value=""; render();
+  },
+  toggleSalaryGot:function(){ S.salaryGot=!S.salaryGot; render(); },
+  newMonth:function(){
+    var once=S.needs.filter(function(n){ return n.rec===false; }).length;
+    if(!confirm("بدء شهر جديد؟\n• المصاريف الشهرية تصبح غير مدفوعة\n• مصاريف «مرة واحدة» ("+once+") تُحذف\n• دخل inDrive يُمسح\n• استلام الراتب يُلغى\nالديون والاحتياطي والخطة تبقى كما هي.")) return;
+    S.needs=S.needs.filter(function(n){ return n.rec!==false; });
+    S.needs.forEach(function(n){ n.paid=false; });
+    S.indrive=[]; S.salaryGot=false; render();
   },
   toggleNeed:function(i){ S.needs[i].paid=!S.needs[i].paid; render(); },
   delNeed:function(i){ if(confirm("حذف هذا المصروف؟")){ S.needs.splice(i,1); render(); } },
@@ -63,7 +71,7 @@ $("needQuick").innerHTML=QUICK.map(function(q){ return '<button onclick="App.qui
 try{ $("todayDate").textContent=new Intl.DateTimeFormat("ar",{weekday:"long",day:"numeric",month:"long"}).format(new Date()); }catch(e){}
 if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){} }
 // ---- تبويبات التطبيق: كل قسم شاشة مستقلة ----
-var TABS=["home","income","needs","debts","schedule"];
+var TABS=["home","plan","income","needs","debts","schedule"];
 function tabFromHash(){ var h=(location.hash||"").replace("#",""); return TABS.indexOf(h)>=0?h:"home"; }
 function showTab(name){
   if(TABS.indexOf(name)<0) name="home";

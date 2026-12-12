@@ -48,6 +48,8 @@ function render(){
   if(ld.options.length<=1){ DAYS.forEach(function(d){ var o=document.createElement("option"); o.value=d; o.textContent=d; ld.appendChild(o); }); }
   ld.value=S.lateDay||"";
   $("netPay").textContent=dh(netPay);
+  var sg=$("salaryGotBtn");
+  if(sg){ sg.textContent=S.salaryGot?"✓ استلمت الراتب هذا الشهر":"لم أستلم الراتب بعد"; sg.classList.toggle("got",!!S.salaryGot); }
   $("daysLeft").textContent=dl==null?"—":dl+" يوم";
   $("heroSub").textContent=dl==null?"أدخل راتبك ويوم استلامه في الأسفل":"حتى يوم استلام الراتب — "+dl+" يوم متبقية";
   if(av>0) $("heroSub").textContent+=" · تسبيق "+dh(av)+" يوم "+(S.avanceDay||"—")+" — راتبك الصافي "+dh(netPay);
@@ -102,7 +104,7 @@ function render(){
 
   // needs list
   $("needsList").innerHTML=S.needs.map(function(n,i){
-    return '<div class="item '+(n.paid?"paid":"")+'"><button class="check '+(n.paid?"on":"")+'" onclick="App.toggleNeed('+i+')" aria-label="مدفوع"><svg class="ic"><use href="#i-check"/></svg></button><div class="nm">'+esc(n.name)+'<span class="chip '+(n.kind==="ضروري"?"ess":"sec")+'">'+esc(n.kind)+'</span><small>'+(n.paid?"مدفوع":"غير مدفوع")+'</small></div><span class="amt">'+dh(n.amount)+'</span><button class="del" onclick="App.delNeed('+i+')" aria-label="حذف">×</button></div>';
+    return '<div class="item '+(n.paid?"paid":"")+'"><button class="check '+(n.paid?"on":"")+'" onclick="App.toggleNeed('+i+')" aria-label="مدفوع"><svg class="ic"><use href="#i-check"/></svg></button><div class="nm">'+esc(n.name)+'<span class="chip '+(n.kind==="ضروري"?"ess":"sec")+'">'+esc(n.kind)+'</span>'+(n.rec===false?'<span class="chip once">مرة واحدة</span>':"")+'<small>'+(n.paid?"مدفوع":"غير مدفوع")+'</small></div><span class="amt">'+dh(n.amount)+'</span><button class="del" onclick="App.delNeed('+i+')" aria-label="حذف">×</button></div>';
   }).join("")||'<div class="empty">لا مصاريف بعد — أضف أول مصروف.</div>';
   $("needsEss").textContent=dh(needsEss);
   $("needsSec").textContent=dh(needsSec);
@@ -190,6 +192,44 @@ function render(){
   var loveDays=DAYS.filter(function(d){ return S.days[d]&&S.days[d].love; });
   var indDays=DAYS.filter(function(d){ return S.days[d]&&S.days[d].indrive; });
   $("weekSummary").innerHTML="أيام العمل: <b>"+workDays.length+"</b> · ساعات العمل: <b>"+(wNormal==null?"—":fmtDur(totalWorkMins))+"</b> · أيام العطلة: <b>"+offDays+"</b><br>أيام المنزل: <b>"+(homeDays.length?homeDays.join("، "):"—")+"</b> · أيام حبيبتك: <b>"+(loveDays.length?loveDays.join("، "):"—")+"</b> · أيام inDrive: <b>"+(indDays.length?indDays.join("، "):"—")+"</b>";
+
+  // ---- بطاقة «متابعة اليوم» في الرئيسية: ما عليك اليوم من الخطة ----
+  var tf=$("todayFollow");
+  if(tf){
+    var tn2=DAYS[todayIdx];
+    var ts2=S.days[tn2]||{off:false,home:false,love:false,indrive:false};
+    var unpaidEss=S.needs.filter(function(n){ return !n.paid&&n.kind==="ضروري"; });
+    var rows=unpaidEss.slice(0,5).map(function(n){
+      var i=S.needs.indexOf(n);
+      return '<div class="item"><button class="check" onclick="App.toggleNeed('+i+')" aria-label="مدفوع"><svg class="ic"><use href="#i-check"/></svg></button><div class="nm">'+esc(n.name)+'<small>ضروري · لم يُدفع بعد</small></div><span class="amt">'+dh(n.amount)+'</span></div>';
+    }).join("");
+    var chipsToday=[];
+    if(ts2.off) chipsToday.push("عطلة");
+    if(ts2.home) chipsToday.push("منزل");
+    if(ts2.love) chipsToday.push("حبيبتي");
+    if(ts2.indrive) chipsToday.push("inDrive");
+    var extra=unpaidEss.length>5?'<div class="follow-line">و'+(unpaidEss.length-5)+' مصروف ضروري آخر — راجع تبويب المصاريف.</div>':"";
+    tf.innerHTML=(rows||'<div class="empty">كل الضروري مدفوع — ممتاز، لا شيء عاجل اليوم.</div>')+extra
+      +'<div class="follow-line">قسط الديون هذا الشهر: <b>'+dh(debtsMonthly)+'</b> · المتبقي من الديون: <b>'+dh(debtsOutRemain)+'</b></div>'
+      +'<div class="follow-line">اليوم ('+tn2+'): <b>'+(chipsToday.length?chipsToday.join(" · "):(S.lateDay===tn2?"يوم متأخر":"يوم عمل عادي"))+'</b> · الاحتياطي: <b>'+dh(resSaved)+'</b> من هدف <b>'+dh(resTarget)+'</b></div>';
+  }
+
+  // ---- تبويب «خطتي»: المخطط الكامل للشهر في شاشة واحدة ----
+  var pb=$("planBody");
+  if(pb){
+    var planNeeds=S.needs.filter(function(n){ return n.rec!==false; });
+    var planNeedsTotal=sum(planNeeds,function(n){ return +n.amount||0; });
+    var planOnce=S.needs.filter(function(n){ return n.rec===false; });
+    var planOnceTotal=sum(planOnce,function(n){ return +n.amount||0; });
+    var paidCount=S.needs.filter(function(n){ return n.paid; }).length;
+    pb.innerHTML=
+      '<div class="plan-sec"><h3>الدخل <button class="edit" onclick="App.go(\'income\')">تعديل</button></h3><div class="plan-line">راتب <b>'+dh(salary)+'</b> · يوم الاستلام <b>'+(S.payday||"—")+'</b> · تسبيق <b>'+dh(av)+'</b> يوم <b>'+(S.avanceDay||"—")+'</b> · '+(S.salaryGot?"استلمت الراتب ✓":"لم تستلم الراتب بعد")+'</div></div>'
+      +'<div class="plan-sec"><h3>المصاريف الثابتة كل شهر <button class="edit" onclick="App.go(\'needs\')">تعديل</button></h3><div class="plan-line">'+(planNeeds.length?planNeeds.map(function(n){ return esc(n.name)+" "+dh(n.amount); }).join(" · "):"لا مصاريف ثابتة بعد — أضفها من تبويب المصاريف.")+'</div><div class="plan-line">المجموع: <b>'+dh(planNeedsTotal)+'</b> · دفعت منها: <b>'+paidCount+' من '+S.needs.length+' مصروف</b></div></div>'
+      +(planOnce.length?'<div class="plan-sec"><h3>مصاريف لمرة واحدة</h3><div class="plan-line">'+planOnce.map(function(n){ return esc(n.name)+" "+dh(n.amount); }).join(" · ")+' — المجموع: <b>'+dh(planOnceTotal)+'</b></div></div>':"")
+      +'<div class="plan-sec"><h3>الديون والأقساط <button class="edit" onclick="App.go(\'debts\')">تعديل</button></h3><div class="plan-line">المتبقي عليك: <b>'+dh(debtsOutRemain)+'</b> · القسط الشهري: <b>'+dh(debtsMonthly)+'</b> · لك عند الآخرين: <b>'+dh(debtsInTotal)+'</b></div></div>'
+      +'<div class="plan-sec"><h3>الوالدين والاحتياطي <button class="edit" onclick="App.go(\'debts\')">تعديل</button></h3><div class="plan-line">حصة الوالدين: <b>'+dh(parents)+'</b> · هدف الاحتياطي: <b>'+dh(resTarget)+'</b> · ادخار شهري: <b>'+dh(resMonthly)+'</b> · مدّخر حتى الآن: <b>'+dh(resSaved)+'</b></div></div>'
+      +'<div class="plan-sec"><h3>أسبوع العمل <button class="edit" onclick="App.go(\'schedule\')">تعديل</button></h3><div class="plan-line">أيام العمل: <b>'+workDays.length+'</b> · ساعات العمل: <b>'+(wNormal==null?"—":fmtDur(totalWorkMins))+'</b> · أيام العطلة: <b>'+offDays+'</b> · أيام المنزل: <b>'+(homeDays.length?homeDays.join("، "):"—")+'</b></div></div>';
+  }
 
   // summary
   $("sTotalIncome").textContent=dh(totalIncome);

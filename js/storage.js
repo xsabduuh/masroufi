@@ -3,7 +3,7 @@ var DAYS=["الاثنين","الثلاثاء","الأربعاء","الخميس",
 var QUICK=["بنزين","تدخين","خرجات مع حبيبتي","مصروف الجيب","ملابس","أكل"];
 function blankDays(){ var o={}; DAYS.forEach(function(d){ o[d]={off:false,home:false,love:false,indrive:false}; }); return o; }
 var DEF={
-  salary:"", payday:"", avance:"", avanceDay:15, deductions:"",
+  salary:"", payday:"", avance:"", avanceDay:15, deductions:"", salaryGot:false,
   indrive:[],
   needs:[],
   debtsOut:[], debtsIn:[],
