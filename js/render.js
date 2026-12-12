@@ -55,6 +55,32 @@ function render(){
   var deg=(pct*3.6).toFixed(1);
   $("ringBox").style.background="conic-gradient(#38bdf8 0deg,#2dd4bf "+deg+"deg,rgba(148,190,230,.38) "+deg+"deg 360deg)";
 
+  // الخطوة التالية: شيء واحد واضح، بلا تشتيت (نية التنفيذ)
+  var ns=$("nextStep");
+  if(ns){
+    var firstDebt=S.debtsOut.filter(function(d){ return Math.max(0,(+d.total||0)-(+d.paid||0))>0; })[0];
+    if(!totalIncome){
+      ns.textContent="أدخل راتبك أولاً في تبويب الدخل، وسأخبرك بالخطوة التالية.";
+    }else if(firstDebt){
+      var frem=Math.max(0,(+firstDebt.total||0)-(+firstDebt.paid||0));
+      var fmon=+firstDebt.monthly||0;
+      if(fmon>0){
+        var fmonths=Math.ceil(frem/fmon);
+        ns.textContent="سدّد قسط «"+firstDebt.name+"» ("+dh(fmon)+") — يبقى عليك "+dh(frem)+"، وتنتهي منه خلال "+fmonths+(fmonths===1?" شهر":" أشهر")+".";
+      }else{
+        ns.textContent="حدّد قسطاً شهرياً لدين «"+firstDebt.name+"» — يبقى عليك "+dh(frem)+".";
+      }
+    }else if(needsEss>0){
+      ns.textContent="ادفع الضروري المتبقي ("+dh(needsEss)+") قبل أي شيء ثانوي — الضروري أولاً.";
+    }else if(resTarget>0&&resSaved<resTarget){
+      ns.textContent="ادّخر "+dh(resMonthly||0)+" هذا الشهر — باقي لك "+dh(resTarget-resSaved)+" لتكمل هدف الاحتياطي.";
+    }else if(av>0){
+      ns.textContent="لا تأخذ التسبيق هذا الشهر — احتياطيّك يغنيك عنه.";
+    }else{
+      ns.textContent="كل شيء منظم — حافظ على هذا الإيقاع، وراجع مصاريفك مرة في الأسبوع.";
+    }
+  }
+
   // inDrive list
   $("indriveList").innerHTML=S.indrive.map(function(x,i){
     return '<div class="item"><div class="nm">'+dh(x.amount)+'<small>'+esc(x.label||"دخل inDrive")+' · '+esc(x.date||"")+'</small></div><button class="del" onclick="App.delIndrive('+i+')" aria-label="حذف">×</button></div>';
@@ -68,13 +94,21 @@ function render(){
   $("needsEss").textContent=dh(needsEss);
   $("needsSec").textContent=dh(needsSec);
   $("needsLeft").textContent=dh(needsLeft);
+  var paidN=S.needs.filter(function(n){ return n.paid; });
+  var paidAmt=sum(paidN,function(n){ return +n.amount||0; });
+  var allAmt=sum(S.needs,function(n){ return +n.amount||0; });
+  var nn=$("needsNote");
+  if(nn){
+    nn.textContent=S.needs.length?("دفعت "+paidN.length+" من "+S.needs.length+" مصروف ("+dh(paidAmt)+" من أصل "+dh(allAmt)+") — كل علامة ✓ هي انتصار صغير."):"أضف مصاريفك من الأزرار السريعة بالأسفل — ابدأ بالضروري.";
+  }
 
   // debts lists
   $("debtsOutList").innerHTML=S.debtsOut.map(function(d,i){
     var rem=Math.max(0,(+d.total||0)-(+d.paid||0));
     var p=d.total?Math.min(100,Math.round(((+d.paid||0)/(+d.total||0))*100)):0;
-    return '<div class="item"><div class="nm">'+esc(d.name)+'<small>المجموع: '+dh(d.total)+' · سدّدت: '+dh(d.paid)+' · القسط: '+dh(d.monthly)+' / شهر</small><div class="bar" style="margin:6px 0 0"><i style="width:'+p+'%"></i></div></div><span class="amt">'+dh(rem)+'<small>متبقٍّ</small></span><button class="del" onclick="App.delDebtOut('+i+')" aria-label="حذف">×</button></div>';
-  }).join("")||'<div class="empty">لا ديون عليك — ممتاز.</div>';
+    var done=rem<=0;
+    return '<div class="item debt-card '+(done?"done":"")+'"><div class="nm">'+esc(d.name)+'<small>سدّدت '+dh(d.paid)+' من أصل '+dh(d.total)+' · القسط '+dh(d.monthly)+' / شهر · '+(done?"تم التسديد ✓":"باقي "+p+"%")+'</small><div class="bar" style="margin:8px 0 0"><i style="width:'+p+'%"></i></div></div><span class="debt-amt">'+(done?"✓ 0 درهم":dh(rem))+'<small>'+(done?"انتهى الدين":"متبقٍّ")+'</small></span><button class="del" onclick="App.delDebtOut('+i+')" aria-label="حذف">×</button></div>';
+  }).join("")||'<div class="empty">لا ديون عليك — ممتاز، حافظ على ذلك.</div>';
   $("debtsInList").innerHTML=S.debtsIn.map(function(d,i){
     return '<div class="item"><div class="nm">'+esc(d.name)+'<small>'+(d.date?("يُرجعها: "+esc(d.date)):"بدون تاريخ")+'</small></div><span class="amt">'+dh(d.amount)+'</span><button class="del" onclick="App.delDebtIn('+i+')" aria-label="حذف">×</button></div>';
   }).join("")||'<div class="empty">لا ديون لك عند أحد.</div>';
@@ -85,7 +119,7 @@ function render(){
   // reserve progress
   var rp=resTarget?Math.min(100,Math.round((resSaved/resTarget)*100)):0;
   $("resBar").style.width=rp+"%";
-  $("resPct").textContent=rp+"%";
+  $("resPct").textContent=resTarget>0?(rp+"% — باقي "+dh(Math.max(0,resTarget-resSaved))+" لهدفك"):"حدّد هدفاً للاحتياطي لترى تقدّمك هنا.";
 
   // plan phases
   var p1=$("phase1"), p2=$("phase2");
