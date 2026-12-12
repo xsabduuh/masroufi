@@ -10,8 +10,40 @@ var App={
   addNeed:function(){
     var name=$("needName").value.trim(), amt=+$("needAmt").value;
     if(!name||!amt){ alert("اكتب اسم المصروف ومبلغه."); return; }
-    S.needs.push({name:name,amount:amt,kind:$("needKind").value,paid:false,rec:$("needRec").value==="once"?false:true});
-    $("needName").value=""; $("needAmt").value=""; render();
+    S.needs.push({name:name,amount:amt,kind:$("needKind").value,paid:false,rec:$("needRec").value==="once"?false:true,note:$("needNote").value.trim()});
+    $("needName").value=""; $("needAmt").value=""; $("needNote").value=""; render();
+  },
+  toggleAvanceGot:function(){ S.avanceGot=!S.avanceGot; render(); },
+  askPay:function(i){ PAYOPEN=(PAYOPEN===i)?-1:i; render(); },
+  payDebt:function(i){
+    var d=S.debtsOut[i]; if(!d) return;
+    var inp=$("payAmt-"+i); var amt=inp?+inp.value:0;
+    var rem=Math.max(0,(+d.total||0)-(+d.paid||0));
+    if(!amt||amt<=0){ alert("اكتب مبلغ الدفعة."); return; }
+    if(amt>rem){ amt=rem; }
+    d.paid=(+d.paid||0)+amt;
+    if(!Array.isArray(d.payments)) d.payments=[];
+    d.payments.push({amount:amt,date:new Date().toISOString().slice(0,10)});
+    PAYOPEN=-1; render();
+  },
+  resDeposit:function(){
+    var amt=+$("resMoveAmt").value; if(!amt||amt<=0){ alert("اكتب مبلغ الإيداع."); return; }
+    S.resSaved=(+S.resSaved||0)+amt;
+    if(!Array.isArray(S.resMoves)) S.resMoves=[];
+    S.resMoves.push({type:"in",amount:amt,reason:$("resMoveReason").value.trim(),date:new Date().toISOString().slice(0,10)});
+    $("resMoveAmt").value=""; $("resMoveReason").value=""; render();
+  },
+  resWithdraw:function(){
+    var amt=+$("resMoveAmt").value; var reason=$("resMoveReason").value.trim();
+    if(!amt||amt<=0){ alert("اكتب مبلغ السحب."); return; }
+    if(!reason){ alert("اكتب سبب السحب — الاحتياطي لا يُسحب بلا سبب."); return; }
+    var bal=+S.resSaved||0;
+    if(amt>bal){ alert("المبلغ أكبر من الاحتياطي ("+dh(bal)+")."); return; }
+    if(!confirm("سحب "+dh(amt)+" من الاحتياطي؟\nالسبب: "+reason+"\nسيصبح الاحتياطي: "+dh(bal-amt))) return;
+    S.resSaved=bal-amt;
+    if(!Array.isArray(S.resMoves)) S.resMoves=[];
+    S.resMoves.push({type:"out",amount:amt,reason:reason,date:new Date().toISOString().slice(0,10)});
+    $("resMoveAmt").value=""; $("resMoveReason").value=""; render();
   },
   toggleSalaryGot:function(){ S.salaryGot=!S.salaryGot; render(); },
   newMonth:function(){
@@ -42,7 +74,7 @@ var App={
   go:function(name){ showTab(name); },
   resetAll:function(){ if(confirm("مسح كل شيء والبدء من صفر؟ ستفقد كل البيانات.")){ localStorage.removeItem(KEY); location.reload(); } }
 };
-["salary","payday","avance","avanceDay","deductions","parents","resTarget","resMonthly","resSaved"].forEach(function(id){
+["salary","payday","avance","avanceDay","deductions","parents","resTarget","resMonthly"].forEach(function(id){
   $(id).addEventListener("input",function(e){ S[id]=e.target.value===""?"":+e.target.value; render(); });
 });
 function normTime(v){

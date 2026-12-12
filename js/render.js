@@ -9,24 +9,40 @@ function fmtDur(mins){
   return s;
 }
 var MONTHS_MA=["يناير","فبراير","مارس","أبريل","ماي","يونيو","يوليوز","غشت","شتنبر","أكتوبر","نونبر","دجنبر"];
+function fmtShortDate(iso){ if(!iso) return ""; var p=String(iso).split("-"); if(p.length<3) return esc(iso); var d=new Date(+p[0],+p[1]-1,+p[2]); if(isNaN(d.getTime())) return esc(iso); return d.getDate()+" "+MONTHS_MA[d.getMonth()]; }
+var PAYOPEN=-1; // أي بطاقة دين مفتوح فيها صندوق «تسجيل دفعة»
 function weekDates(){ var now=new Date(); var off=(now.getDay()+6)%7; var mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-off); return DAYS.map(function(_,i){ return new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i); }); }
 
 function render(){
   var salary=+S.salary||0, av=+S.avance||0, ded=+S.deductions||0;
   var dl=daysLeft();
   var indTotal=sum(S.indrive,function(x){ return +x.amount||0; });
-  var totalIncome=salary+indTotal;
-  var netPay=Math.max(0,salary-av-ded);
+  // الدخل الشهري الصافي = الراتب بعد الخصومات + inDrive (التسبيق جزء من الراتب، ليس دخلاً إضافياً)
+  var incomeNet=Math.max(0,salary-ded);
+  var totalIncome=incomeNet+indTotal;
+  // ما يُستلم يوم الراتب = الراتب − الخصومات − التسبيق (إن أُخذ)
+  var netPay=Math.max(0,salary-ded-(S.avanceGot?av:0));
+  var allNeeds=sum(S.needs,function(n){ return +n.amount||0; });
+  var paidNeeds=sum(S.needs.filter(function(n){ return n.paid; }),function(n){ return +n.amount||0; });
   var needsEss=sum(S.needs.filter(function(n){ return !n.paid&&n.kind==="ضروري"; }),function(n){ return +n.amount||0; });
   var needsSec=sum(S.needs.filter(function(n){ return !n.paid&&n.kind==="ثانوي"; }),function(n){ return +n.amount||0; });
   var needsLeft=needsEss+needsSec;
+  var debtPaid=sum(S.debtsOut,function(d){ return +d.paid||0; });
   var debtsOutRemain=sum(S.debtsOut,function(d){ return Math.max(0,(+d.total||0)-(+d.paid||0)); });
   var debtsMonthly=sum(S.debtsOut,function(d){ return +d.monthly||0; });
   var debtsInTotal=sum(S.debtsIn,function(d){ return +d.amount||0; });
   var parents=+S.parents||0;
   var resMonthly=+S.resMonthly||0, resTarget=+S.resTarget||0, resSaved=+S.resSaved||0;
-  var left=totalIncome-needsLeft-debtsMonthly-parents-resMonthly;
+  // التقدير الشهري: كل الالتزامات تُخصم سواء دُفعت أم لا — دفع مصروف لا يزيد المتبقي
+  var left=totalIncome-allNeeds-debtsMonthly-parents-resMonthly;
   var daily=(dl&&dl>0)?Math.max(0,left/dl):null;
+  // المتاح فعلياً الآن: ما استلمته فعلاً − ما دفعته فعلاً
+  var received=(S.salaryGot?netPay:0)+(S.avanceGot?av:0)+indTotal;
+  var availNow=received-paidNeeds-debtPaid;
+  // دفعات الأقساط هذا الشهر (مفتاح الشهر الحالي YYYY-MM)
+  var nowD=new Date();
+  var mkey=nowD.getFullYear()+"-"+("0"+(nowD.getMonth()+1)).slice(-2);
+  var payThisMonth=sum(S.debtsOut,function(d){ return sum((d.payments||[]).filter(function(p){ return p.date&&p.date.slice(0,7)===mkey; }),function(p){ return +p.amount||0; }); });
 
   // inputs
   $("salary").value=S.salary===""?"":S.salary;
@@ -37,7 +53,9 @@ function render(){
   $("parents").value=S.parents===""?"":S.parents;
   $("resTarget").value=S.resTarget===""?"":S.resTarget;
   $("resMonthly").value=S.resMonthly===""?"":S.resMonthly;
-  $("resSaved").value=S.resSaved===""?"":S.resSaved;
+  var rsn=$("resSavedNow"); if(rsn) rsn.textContent=dh(resSaved);
+  var ag=$("avanceGotBtn");
+  if(ag){ ag.textContent=S.avanceGot?"✓ أخذت التسبيق هذا الشهر":"لم آخذ التسبيق بعد"; ag.classList.toggle("got",!!S.avanceGot); }
   $("sleepFrom").value=S.sleepFrom||"";
   $("sleepTo").value=S.sleepTo||"";
   $("workFrom").value=S.workFrom||"";
@@ -52,7 +70,8 @@ function render(){
   if(sg){ sg.textContent=S.salaryGot?"✓ استلمت الراتب هذا الشهر":"لم أستلم الراتب بعد"; sg.classList.toggle("got",!!S.salaryGot); }
   $("daysLeft").textContent=dl==null?"—":dl+" يوم";
   $("heroSub").textContent=dl==null?"أدخل راتبك ويوم استلامه في الأسفل":"حتى يوم استلام الراتب — "+dl+" يوم متبقية";
-  if(av>0) $("heroSub").textContent+=" · تسبيق "+dh(av)+" يوم "+(S.avanceDay||"—")+" — راتبك الصافي "+dh(netPay);
+  if(av>0) $("heroSub").textContent+=" · تسبيق "+dh(av)+" يوم "+(S.avanceDay||"—")+(S.avanceGot?" (أخذته)":" (لم تأخذه بعد)")+" — راتبك الصافي عند الاستلام "+dh(netPay);
+  var ah=$("availHero"); if(ah){ ah.textContent=dh(availNow); ah.style.color=availNow<0?"var(--red)":"var(--sky2)"; }
 
   // hero + stats + bottom bar
   $("daily").textContent=daily==null?"—":num(daily);
@@ -98,13 +117,13 @@ function render(){
 
   // inDrive list
   $("indriveList").innerHTML=S.indrive.map(function(x,i){
-    return '<div class="item"><div class="nm">'+dh(x.amount)+'<small>'+esc(x.label||"دخل inDrive")+' · '+esc(x.date||"")+'</small></div><button class="del" onclick="App.delIndrive('+i+')" aria-label="حذف">×</button></div>';
+    return '<div class="item"><div class="nm">'+dh(x.amount)+'<small>'+esc(x.label||"دخل inDrive")+' · '+fmtShortDate(x.date)+'</small></div><button class="del" onclick="App.delIndrive('+i+')" aria-label="حذف">×</button></div>';
   }).join("")||'<div class="empty">لم تسجّل أي دخل من inDrive بعد.</div>';
   $("indriveTotal").textContent=dh(indTotal);
 
   // needs list
   $("needsList").innerHTML=S.needs.map(function(n,i){
-    return '<div class="item '+(n.paid?"paid":"")+'"><button class="check '+(n.paid?"on":"")+'" onclick="App.toggleNeed('+i+')" aria-label="مدفوع"><svg class="ic"><use href="#i-check"/></svg></button><div class="nm">'+esc(n.name)+'<span class="chip '+(n.kind==="ضروري"?"ess":"sec")+'">'+esc(n.kind)+'</span>'+(n.rec===false?'<span class="chip once">مرة واحدة</span>':"")+'<small>'+(n.paid?"مدفوع":"غير مدفوع")+'</small></div><span class="amt">'+dh(n.amount)+'</span><button class="del" onclick="App.delNeed('+i+')" aria-label="حذف">×</button></div>';
+    return '<div class="item '+(n.paid?"paid":"")+'"><button class="check '+(n.paid?"on":"")+'" onclick="App.toggleNeed('+i+')" aria-label="مدفوع"><svg class="ic"><use href="#i-check"/></svg></button><div class="nm">'+esc(n.name)+'<span class="chip '+(n.kind==="ضروري"?"ess":"sec")+'">'+esc(n.kind)+'</span>'+(n.rec===false?'<span class="chip once">مرة واحدة</span>':"")+'<small>'+(n.note?esc(n.note)+" · ":"")+(n.paid?"مدفوع":"غير مدفوع")+'</small></div><span class="amt">'+dh(n.amount)+'</span><button class="del" onclick="App.delNeed('+i+')" aria-label="حذف">×</button></div>';
   }).join("")||'<div class="empty">لا مصاريف بعد — أضف أول مصروف.</div>';
   $("needsEss").textContent=dh(needsEss);
   $("needsSec").textContent=dh(needsSec);
@@ -122,7 +141,11 @@ function render(){
     var rem=Math.max(0,(+d.total||0)-(+d.paid||0));
     var p=d.total?Math.min(100,Math.round(((+d.paid||0)/(+d.total||0))*100)):0;
     var done=rem<=0;
-    return '<div class="item debt-card '+(done?"done":"")+'"><div class="nm">'+esc(d.name)+'<small>سدّدت '+dh(d.paid)+' من أصل '+dh(d.total)+' · القسط '+dh(d.monthly)+' / شهر · '+(done?"تم التسديد ✓":"باقي "+p+"%")+'</small><div class="bar" style="margin:8px 0 0"><i style="width:'+p+'%"></i></div></div><span class="debt-amt">'+(done?"✓ 0 درهم":dh(rem))+'<small>'+(done?"انتهى الدين":"متبقٍّ")+'</small></span><button class="del" onclick="App.delDebtOut('+i+')" aria-label="حذف">×</button></div>';
+    var pays=Array.isArray(d.payments)?d.payments:[];
+    var thisMonth=sum(pays.filter(function(pp){ return pp.date&&pp.date.slice(0,7)===mkey; }),function(pp){ return +pp.amount||0; });
+    var lastPay=pays.length?pays[pays.length-1]:null;
+    var paybox=(PAYOPEN===i&&!done)?'<div class="paybox"><input id="payAmt-'+i+'" type="number" min="0" inputmode="numeric" value="'+(Math.min(+d.monthly||0,rem)||"")+'" placeholder="مبلغ الدفعة"><button class="btn small" onclick="App.payDebt('+i+')">تأكيد الدفعة</button><button class="btn ghost small" onclick="App.askPay('+i+')">إلغاء</button></div>':"";
+    return '<div class="item debt-card '+(done?"done":"")+'"><div class="nm">'+esc(d.name)+'<small>سدّدت '+dh(d.paid)+' من أصل '+dh(d.total)+' · القسط '+dh(d.monthly)+' / شهر · '+(done?"تم التسديد ✓":"باقي "+p+"%")+'</small><small>قسط هذا الشهر: '+dh(thisMonth)+' من '+dh(d.monthly)+(lastPay?' · آخر دفعة: '+dh(lastPay.amount)+' ('+fmtShortDate(lastPay.date)+')':"")+'</small><div class="bar" style="margin:8px 0 0"><i style="width:'+p+'%"></i></div>'+paybox+'</div><span class="debt-amt">'+(done?"✓ 0 درهم":dh(rem))+'<small>'+(done?"انتهى الدين":"متبقٍّ")+'</small></span>'+(done?"":'<button class="btn small pay-btn" onclick="App.askPay('+i+')">+ دفعة</button>')+'<button class="del" onclick="App.delDebtOut('+i+')" aria-label="حذف">×</button></div>';
   }).join("")||'<div class="empty">لا ديون عليك — ممتاز، حافظ على ذلك.</div>';
   $("debtsInList").innerHTML=S.debtsIn.map(function(d,i){
     return '<div class="item"><div class="nm">'+esc(d.name)+'<small>'+(d.date?("يُرجعها: "+esc(d.date)):"بدون تاريخ")+'</small></div><span class="amt">'+dh(d.amount)+'</span><button class="del" onclick="App.delDebtIn('+i+')" aria-label="حذف">×</button></div>';
@@ -135,6 +158,14 @@ function render(){
   var rp=resTarget?Math.min(100,Math.round((resSaved/resTarget)*100)):0;
   $("resBar").style.width=rp+"%";
   $("resPct").textContent=resTarget>0?(rp+"% — باقي "+dh(Math.max(0,resTarget-resSaved))+" لهدفك"):"حدّد هدفاً للاحتياطي لترى تقدّمك هنا.";
+  var rm=$("resMoves");
+  if(rm){
+    var moves=Array.isArray(S.resMoves)?S.resMoves.slice(-3).reverse():[];
+    rm.innerHTML=moves.length?moves.map(function(m){
+      var sign=m.type==="out"?"−":"+", cls=m.type==="out"?"out":"in";
+      return '<div class="res-move"><div><span class="'+cls+'">'+sign+' '+dh(m.amount)+'</span><small>'+(m.reason?esc(m.reason)+" · ":"")+fmtShortDate(m.date)+'</small></div><span>'+(m.type==="out"?"سحب":"إيداع")+'</span></div>';
+    }).join(""):'<div class="empty">لا حركات على الاحتياطي بعد — الإيداع والسحب يُسجَّلان هنا.</div>';
+  }
 
   // plan phases
   var p1=$("phase1"), p2=$("phase2");
@@ -209,8 +240,20 @@ function render(){
     if(ts2.love) chipsToday.push("حبيبتي");
     if(ts2.indrive) chipsToday.push("inDrive");
     var extra=unpaidEss.length>5?'<div class="follow-line">و'+(unpaidEss.length-5)+' مصروف ضروري آخر — راجع تبويب المصاريف.</div>':"";
+    // مهام اليوم العملية: العمل/المتأخر + تذكيرات الأيام
+    var workLine;
+    if(ts2.off) workLine="اليوم عطلة — استرح.";
+    else if(S.lateDay===tn2&&wLate!=null) workLine="اليوم متأخر: عمل من "+(S.lateFrom||"—")+" إلى "+(S.lateTo||"—")+" ("+fmtDur(wLate)+") — جهّز نفسك لدوام مسائي.";
+    else if(wNormal!=null) workLine="اليوم عمل: من "+(S.workFrom||"—")+" إلى "+(S.workTo||"—")+" ("+fmtDur(wNormal)+").";
+    else workLine="حدّد أوقات عملك في تبويب المواعيد.";
+    var reminders=[];
+    if(ts2.home) reminders.push("اليوم يوم المنزل — زيارة الوالدين.");
+    if(ts2.love) reminders.push("اليوم لقاء حبيبتك — خصص ميزانية الخرجة من المصاريف.");
+    if(ts2.indrive) reminders.push("اليوم يوم inDrive — سجّل دخلك في تبويب الدخل بعد العمل.");
     tf.innerHTML=(rows||'<div class="empty">كل الضروري مدفوع — ممتاز، لا شيء عاجل اليوم.</div>')+extra
-      +'<div class="follow-line">قسط الديون هذا الشهر: <b>'+dh(debtsMonthly)+'</b> · المتبقي من الديون: <b>'+dh(debtsOutRemain)+'</b></div>'
+      +'<div class="follow-line">'+esc(workLine)+'</div>'
+      +(reminders.length?'<div class="follow-line">'+reminders.map(esc).join("<br>")+'</div>':"")
+      +'<div class="follow-line">قسط الديون هذا الشهر: دفعت <b>'+dh(payThisMonth)+'</b> من <b>'+dh(debtsMonthly)+'</b> · المتبقي من الديون: <b>'+dh(debtsOutRemain)+'</b></div>'
       +'<div class="follow-line">اليوم ('+tn2+'): <b>'+(chipsToday.length?chipsToday.join(" · "):(S.lateDay===tn2?"يوم متأخر":"يوم عمل عادي"))+'</b> · الاحتياطي: <b>'+dh(resSaved)+'</b> من هدف <b>'+dh(resTarget)+'</b></div>';
   }
 
@@ -223,7 +266,7 @@ function render(){
     var planOnceTotal=sum(planOnce,function(n){ return +n.amount||0; });
     var paidCount=S.needs.filter(function(n){ return n.paid; }).length;
     pb.innerHTML=
-      '<div class="plan-sec"><h3>الدخل <button class="edit" onclick="App.go(\'income\')">تعديل</button></h3><div class="plan-line">راتب <b>'+dh(salary)+'</b> · يوم الاستلام <b>'+(S.payday||"—")+'</b> · تسبيق <b>'+dh(av)+'</b> يوم <b>'+(S.avanceDay||"—")+'</b> · '+(S.salaryGot?"استلمت الراتب ✓":"لم تستلم الراتب بعد")+'</div></div>'
+      '<div class="plan-sec"><h3>الدخل <button class="edit" onclick="App.go(\'income\')">تعديل</button></h3><div class="plan-line">راتب <b>'+dh(salary)+'</b> − خصومات <b>'+dh(ded)+'</b> = صافي شهري <b>'+dh(incomeNet)+'</b> · تسبيق <b>'+dh(av)+'</b> يوم <b>'+(S.avanceDay||"—")+'</b> '+(S.avanceGot?"(أخذته ✓)":"(لم تأخذه بعد)")+' · '+(S.salaryGot?"استلمت الراتب ✓":"لم تستلم الراتب بعد")+'</div></div>'
       +'<div class="plan-sec"><h3>المصاريف الثابتة كل شهر <button class="edit" onclick="App.go(\'needs\')">تعديل</button></h3><div class="plan-line">'+(planNeeds.length?planNeeds.map(function(n){ return esc(n.name)+" "+dh(n.amount); }).join(" · "):"لا مصاريف ثابتة بعد — أضفها من تبويب المصاريف.")+'</div><div class="plan-line">المجموع: <b>'+dh(planNeedsTotal)+'</b> · دفعت منها: <b>'+paidCount+' من '+S.needs.length+' مصروف</b></div></div>'
       +(planOnce.length?'<div class="plan-sec"><h3>مصاريف لمرة واحدة</h3><div class="plan-line">'+planOnce.map(function(n){ return esc(n.name)+" "+dh(n.amount); }).join(" · ")+' — المجموع: <b>'+dh(planOnceTotal)+'</b></div></div>':"")
       +'<div class="plan-sec"><h3>الديون والأقساط <button class="edit" onclick="App.go(\'debts\')">تعديل</button></h3><div class="plan-line">المتبقي عليك: <b>'+dh(debtsOutRemain)+'</b> · القسط الشهري: <b>'+dh(debtsMonthly)+'</b> · لك عند الآخرين: <b>'+dh(debtsInTotal)+'</b></div></div>'
@@ -231,9 +274,35 @@ function render(){
       +'<div class="plan-sec"><h3>أسبوع العمل <button class="edit" onclick="App.go(\'schedule\')">تعديل</button></h3><div class="plan-line">أيام العمل: <b>'+workDays.length+'</b> · ساعات العمل: <b>'+(wNormal==null?"—":fmtDur(totalWorkMins))+'</b> · أيام العطلة: <b>'+offDays+'</b> · أيام المنزل: <b>'+(homeDays.length?homeDays.join("، "):"—")+'</b></div></div>';
   }
 
-  // summary
-  $("sTotalIncome").textContent=dh(totalIncome);
-  $("sNeeds").textContent="− "+dh(needsLeft);
+  // ---- تنبيهات بصرية: أقساط، راتب، تسبيق، تجاوز ----
+  var ab=$("alertsBox");
+  if(ab){
+    var alerts=[];
+    var todayN=new Date();
+    if(left<0) alerts.push({c:"bad",t:"تجاوزت ميزانيتك الشهرية بـ "+dh(-left)+" — أجّل شيئاً ثانوياً قبل أي شيء آخر."});
+    if(availNow<0) alerts.push({c:"bad",t:"المتاح الآن سالب ("+dh(availNow)+") — دفعت أكثر مما استلمت هذا الشهر حتى الآن."});
+    if(S.payday){
+      var pd=+S.payday;
+      if(todayN.getDate()===pd&&!S.salaryGot) alerts.push({c:"ok",t:"اليوم يوم الراتب — علّم «استلمت الراتب» في تبويب الدخل بعد استلامه."});
+      else if(todayN.getDate()<pd&&pd-todayN.getDate()<=2&&!S.salaryGot) alerts.push({c:"warn",t:"الراتب بعد "+(pd-todayN.getDate())+(pd-todayN.getDate()===1?" يوم":" أيام")+" — جهّز التزاماتك."});
+      else if(todayN.getDate()>pd&&!S.salaryGot) alerts.push({c:"warn",t:"فات يوم الراتب ("+pd+") ولم تؤكد الاستلام بعد — هل استلمته؟"});
+    }
+    if(av>0&&!S.avanceGot&&S.avanceDay){
+      var ad=+S.avanceDay;
+      if(todayN.getDate()<ad){
+        var dta=ad-todayN.getDate();
+        if(daily>0&&availNow<daily*dta) alerts.push({c:"warn",t:"المتاح الآن ("+dh(availNow)+") لا يكفي حتى يوم التسبيق (بعد "+dta+(dta===1?" يوم":" أيام")+") بمصروفك اليومي "+num(daily)+" درهم."});
+        else if(dta<=2) alerts.push({c:"warn",t:"التسبيق ("+dh(av)+") بعد "+dta+(dta===1?" يوم":" أيام")+" — هل ستأخذه؟"});
+      }
+    }
+    if(debtsMonthly>0&&payThisMonth<debtsMonthly&&dl!=null&&dl<=5) alerts.push({c:"warn",t:"باقي على قسط هذا الشهر "+dh(debtsMonthly-payThisMonth)+" — الأيام الأخيرة قبل الراتب."});
+    ab.innerHTML=alerts.map(function(a){ return '<div class="alert '+a.c+'"><span class="dot"></span><span>'+a.t+'</span></div>'; }).join("");
+  }
+
+  // summary — التقدير الشهري الكامل: الدخل الكلي − كل الالتزامات (مدفوعة أو لا)
+  $("sTotalIncome").textContent=dh(salary+indTotal);
+  var sded=$("sDed"); if(sded) sded.textContent="− "+dh(ded);
+  $("sNeeds").textContent="− "+dh(allNeeds);
   $("sDebts").textContent="− "+dh(debtsMonthly);
   $("sParents").textContent="− "+dh(parents);
   $("sReserve").textContent="− "+dh(resMonthly);

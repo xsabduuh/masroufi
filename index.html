@@ -83,6 +83,7 @@
       <span class="pill">المتبقي لك: <b id="sLeftHero">0 درهم</b></span>
       <span class="pill">الأيام المتبقية: <b id="daysLeft">—</b></span>
       <span class="pill">الديون المتبقية: <b id="debtsHero">0 درهم</b></span>
+      <span class="pill">المتاح الآن: <b id="availHero">0 درهم</b></span>
     </div>
   </div>
 
@@ -97,6 +98,8 @@
     <div class="ns-body"><div class="ns-t">خطوتك التالية</div><div class="ns-x" id="nextStep">أدخل راتبك أولاً، وسأخبرك بالخطوة التالية.</div></div>
   </div>
 
+
+  <div id="alertsBox"></div>
 
   <!-- Follow today -->
   <section class="card follow-card">
@@ -114,7 +117,8 @@
     </div>
     <p class="sec-sub">الحساب النهائي — يتحدث تلقائياً مع كل تغيير.</p>
     <div class="kv"><span>الدخل الكلي (راتب + inDrive)</span><b id="sTotalIncome">0 درهم</b></div>
-    <div class="kv"><span>− الاحتياجات المتبقية</span><b class="neg" id="sNeeds">0 درهم</b></div>
+    <div class="kv"><span>− الخصومات</span><b class="neg" id="sDed">0 درهم</b></div>
+    <div class="kv"><span>− الاحتياجات (المخطط لها)</span><b class="neg" id="sNeeds">0 درهم</b></div>
     <div class="kv"><span>− أقساط الديون</span><b class="neg" id="sDebts">0 درهم</b></div>
     <div class="kv"><span>− حصة الوالدين</span><b class="neg" id="sParents">0 درهم</b></div>
     <div class="kv"><span>− ادخار الاحتياطي هذا الشهر</span><b class="neg" id="sReserve">0 درهم</b></div>
@@ -160,7 +164,11 @@
     </div>
     <div class="field"><label>خصومات الشهر (أيام غياب أو غيرها — درهم)</label><input id="deductions" type="number" min="0" inputmode="numeric" placeholder="0"></div>
     <div class="kv"><span>راتبك الصافي عند الاستلام</span><b id="netPay">0 درهم</b></div>
-    <button class="btn ghost" id="salaryGotBtn" onclick="App.toggleSalaryGot()" style="margin-top:12px">لم أستلم الراتب بعد</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn ghost" id="salaryGotBtn" onclick="App.toggleSalaryGot()">لم أستلم الراتب بعد</button>
+      <button class="btn ghost" id="avanceGotBtn" onclick="App.toggleAvanceGot()">لم آخذ التسبيق بعد</button>
+    </div>
+    <div class="how"><b>كيف يُحسب مصروفك اليومي؟</b><br>مصروفك اليومي = المتبقي بعد كل شيء ÷ الأيام حتى الراتب. التسبيق <b>ليس دخلاً إضافياً ولا مصروفاً</b> — هو جزء من راتبك تستلمه مبكراً، لذلك لا يغيّر مصروفك اليومي، بل يغيّر متى يصل المال إلى يدك. الخصومات تُنقص من دخلك قبل كل حساب. وفرّق بين رقمين: <b>«المتاح الآن»</b> = ما استلمته فعلاً − ما دفعته فعلاً، أما <b>«المتبقي لك»</b> فهو تقدير الشهر كاملاً بعد كل الالتزامات.</div>
   </section>
 
   <!-- 02 inDrive -->
@@ -172,7 +180,7 @@
     <div id="indriveList"></div>
     <div class="addform">
       <input id="indAmount" class="n" type="number" min="0" inputmode="numeric" placeholder="المبلغ">
-      <input id="indLabel" placeholder="ملاحظة (اختياري)">
+      <input id="indLabel" placeholder="ملاحظة/سبب (اختياري)">
       <button class="btn" onclick="App.addIndrive()"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
     </div>
     <div style="margin-top:14px"><div class="kv"><span>مجموع دخل inDrive هذا الشهر</span><b id="indriveTotal">0 درهم</b></div></div>
@@ -188,7 +196,14 @@
       <div class="field"><label>هدف الاحتياطي (درهم)</label><input id="resTarget" type="number" min="0" inputmode="numeric" placeholder="مثال: 1000"></div>
       <div class="field"><label>ادخار هذا الشهر (درهم)</label><input id="resMonthly" type="number" min="0" inputmode="numeric" placeholder="0"></div>
     </div>
-    <div class="field"><label>المبلغ المدّخر حتى الآن (درهم)</label><input id="resSaved" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+    <div class="kv"><span>المبلغ المدّخر حتى الآن</span><b id="resSavedNow">0 درهم</b></div>
+    <div class="addform">
+      <input id="resMoveAmt" class="n" type="number" min="0" inputmode="numeric" placeholder="المبلغ">
+      <input id="resMoveReason" placeholder="السبب (إلزامي عند السحب)">
+      <button class="btn" onclick="App.resDeposit()">+ إيداع</button>
+      <button class="btn ghost" onclick="App.resWithdraw()">− سحب</button>
+    </div>
+    <div id="resMoves" style="margin-top:12px"></div>
     <div class="bar"><i id="resBar" style="width:0%"></i></div>
     <div class="kv"><span>تقدّم الاحتياطي</span><b id="resPct">0%</b></div>
   </section>
@@ -207,6 +222,7 @@
       <input id="needAmt" class="n" type="number" min="0" inputmode="numeric" placeholder="المبلغ">
       <select id="needKind"><option value="ضروري">ضروري</option><option value="ثانوي">ثانوي</option></select>
       <select id="needRec"><option value="monthly">شهري</option><option value="once">مرة واحدة</option></select>
+      <input id="needNote" placeholder="ملاحظة/سبب (اختياري)" style="flex-basis:100%">
       <button class="btn" onclick="App.addNeed()"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
     </div>
     <div class="quick" id="needQuick"></div>
