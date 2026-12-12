@@ -148,6 +148,7 @@ var App={
     render();
   },
   go:function(name){ showTab(name); },
+  goBack:function(){ if(window.history.length>1){ history.back(); } else { App.go('home'); } },
   resetAll:function(){ if(confirm("مسح كل شيء والبدء من صفر؟ ستفقد كل البيانات.")){ localStorage.removeItem(KEY); location.reload(); } }
 };
 ["salary","payday","avance","avanceDay","deductions","parents","resTarget","resMonthly"].forEach(function(id){
@@ -179,7 +180,7 @@ $("needQuick").innerHTML=QUICK.map(function(q){ return '<button onclick="App.qui
 try{ $("todayDate").textContent=new Intl.DateTimeFormat("ar-MA-u-nu-latn",{weekday:"long",day:"numeric",month:"long"}).format(new Date()); }catch(e){}
 if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){} }
 // ---- تبويبات التطبيق: كل قسم شاشة مستقلة ----
-var TABS=["home","plan","income","needs","debts","schedule","history"];
+var TABS=["home","plan","income","needs","debts","schedule","history","summary"];
 var TXEDIT=null; // مفتاح الحركة المفتوح فيها نموذج التعديل داخل السجل
 function toast(msg){ var el=$("toast"); if(!el) return; el.textContent=msg; el.classList.add("show"); clearTimeout(window._toastT); window._toastT=setTimeout(function(){ el.classList.remove("show"); },2500); }
 function normDateInput(v,fallback){ var s=String(v||"").trim(); var m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if(m){ var d=new Date(+m[1],+m[2]-1,+m[3]); if(!isNaN(d.getTime())) return isoLocal(d); } var m2=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/); if(m2){ var d2=new Date(+m2[3],+m2[2]-1,+m2[1]); if(!isNaN(d2.getTime())) return isoLocal(d2); } return fallback; }

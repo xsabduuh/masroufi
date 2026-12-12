@@ -58,6 +58,16 @@
           "sizes": "192x192"
         }
       ]
+    },
+    {
+      "name": "الخلاصة",
+      "url": "/#summary",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ],
   "start_url": "./index.html",
