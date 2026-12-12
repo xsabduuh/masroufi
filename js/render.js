@@ -53,7 +53,7 @@ function render(){
   var pct=totalIncome?Math.min(100,Math.max(0,((totalIncome-left)/totalIncome)*100)):0;
   $("spentPct").textContent=Math.round(pct)+"%";
   var deg=(pct*3.6).toFixed(1);
-  $("ringBox").style.background="conic-gradient(#38bdf8 0deg,#2dd4bf "+deg+"deg,rgba(148,190,230,.2) "+deg+"deg 360deg)";
+  $("ringBox").style.background="conic-gradient(#38bdf8 0deg,#2dd4bf "+deg+"deg,rgba(148,190,230,.38) "+deg+"deg 360deg)";
 
   // inDrive list
   $("indriveList").innerHTML=S.indrive.map(function(x,i){
