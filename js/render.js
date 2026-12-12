@@ -1,3 +1,16 @@
+// ---- أدوات الوقت والمواعيد (v7) ----
+function parseMins(v){ var m=/^(\d{1,2}):(\d{2})$/.exec(String(v||"").trim()); if(!m) return null; var h=+m[1], mi=+m[2]; if(h>23||mi>59) return null; return h*60+mi; }
+function spanMins(a,b){ if(a==null||b==null) return null; var d=b-a; if(d<=0) d+=1440; return d; }
+function fmtDur(mins){
+  if(mins==null) return "—";
+  var h=Math.floor(mins/60), m=mins%60, s="";
+  if(h===1) s="ساعة واحدة"; else if(h===2) s="ساعتان"; else if(h>=3&&h<=10) s=h+" ساعات"; else s=h+" ساعة";
+  if(m>0) s+=" و"+m+" دقيقة";
+  return s;
+}
+var MONTHS_MA=["يناير","فبراير","مارس","أبريل","ماي","يونيو","يوليوز","غشت","شتنبر","أكتوبر","نونبر","دجنبر"];
+function weekDates(){ var now=new Date(); var off=(now.getDay()+6)%7; var mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-off); return DAYS.map(function(_,i){ return new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i); }); }
+
 function render(){
   var salary=+S.salary||0, av=+S.avance||0, ded=+S.deductions||0;
   var dl=daysLeft();
@@ -89,7 +102,7 @@ function render(){
 
   // needs list
   $("needsList").innerHTML=S.needs.map(function(n,i){
-    return '<div class="item '+(n.paid?"paid":"")+'"><button class="check '+(n.paid?"on":"")+'" onclick="App.toggleNeed('+i+')" aria-label="مدفوع">✓</button><div class="nm">'+esc(n.name)+'<span class="chip '+(n.kind==="ضروري"?"ess":"sec")+'">'+esc(n.kind)+'</span><small>'+(n.paid?"مدفوع":"غير مدفوع")+'</small></div><span class="amt">'+dh(n.amount)+'</span><button class="del" onclick="App.delNeed('+i+')" aria-label="حذف">×</button></div>';
+    return '<div class="item '+(n.paid?"paid":"")+'"><button class="check '+(n.paid?"on":"")+'" onclick="App.toggleNeed('+i+')" aria-label="مدفوع"><svg class="ic"><use href="#i-check"/></svg></button><div class="nm">'+esc(n.name)+'<span class="chip '+(n.kind==="ضروري"?"ess":"sec")+'">'+esc(n.kind)+'</span><small>'+(n.paid?"مدفوع":"غير مدفوع")+'</small></div><span class="amt">'+dh(n.amount)+'</span><button class="del" onclick="App.delNeed('+i+')" aria-label="حذف">×</button></div>';
   }).join("")||'<div class="empty">لا مصاريف بعد — أضف أول مصروف.</div>';
   $("needsEss").textContent=dh(needsEss);
   $("needsSec").textContent=dh(needsSec);
@@ -135,17 +148,48 @@ function render(){
     $("phase2Text").textContent="أنت في مرحلة الاكتفاء: المتبقي بعد كل شيء هو "+dh(left)+"، ومنه تدّخر "+dh(resMonthly)+" للاحتياطي. "+(av>0?"هدفك الآن: التوقف عن أخذ التسبيق.":"لا تأخذ أي تسبيق — احتياطيّك يغنيك عنه.");
   }
 
-  // week grid
-  $("weekGrid").innerHTML=DAYS.map(function(d){
+  // week grid — v7: تواريخ حقيقية، اليوم مميّز، أزرار بأيقونات
+  var wdates=weekDates();
+  var todayIdx=(new Date().getDay()+6)%7;
+  var wNormal=spanMins(parseMins(S.workFrom),parseMins(S.workTo));
+  var wLate=spanMins(parseMins(S.lateFrom),parseMins(S.lateTo));
+  var sDur=spanMins(parseMins(S.sleepFrom),parseMins(S.sleepTo));
+  var sd=$("sleepDur"); if(sd) sd.textContent=sDur==null?"أدخل وقتَي النوم":"المدة: "+fmtDur(sDur);
+  var wd=$("workDur"); if(wd) wd.textContent=wNormal==null?"أدخل وقتَي العمل":"المدة: "+fmtDur(wNormal);
+  var ld2=$("lateDur"); if(ld2) ld2.textContent=wLate==null?"—":"المدة: "+fmtDur(wLate);
+  // بطاقة اليوم
+  var tc=$("todayCard");
+  if(tc){
+    var tn=DAYS[todayIdx], td=wdates[todayIdx];
+    var ts=S.days[tn]||{off:false,home:false,love:false,indrive:false};
+    var dateStr=new Intl.DateTimeFormat("ar",{weekday:"long",day:"numeric",month:"long"}).format(td);
+    var status;
+    if(ts.off) status="يوم عطلة — استرح، لا عمل اليوم.";
+    else if(S.lateDay===tn&&wLate!=null) status="يوم متأخر: من "+(S.lateFrom||"—")+" إلى "+(S.lateTo||"—")+" ("+fmtDur(wLate)+").";
+    else if(wNormal!=null) status="يوم عمل: من "+(S.workFrom||"—")+" إلى "+(S.workTo||"—")+" ("+fmtDur(wNormal)+").";
+    else status="حدّد أوقات عملك في بطاقة «أوقاتي» بالأسفل.";
+    var chips=[];
+    if(ts.off) chips.push('<span class="today-chip"><svg class="ic"><use href="#i-moon"/></svg>عطلة</span>');
+    if(ts.home) chips.push('<span class="today-chip"><svg class="ic"><use href="#i-home"/></svg>منزل</span>');
+    if(ts.love) chips.push('<span class="today-chip"><svg class="ic"><use href="#i-heart"/></svg>حبيبتي</span>');
+    if(ts.indrive) chips.push('<span class="today-chip"><svg class="ic"><use href="#i-zap"/></svg>inDrive</span>');
+    tc.innerHTML='<div class="today-kicker">اليوم</div><div class="today-title">'+esc(dateStr)+'</div><div class="today-status">'+esc(status)+'</div>'+(chips.length?'<div class="today-chips">'+chips.join("")+'</div>':"")+(sDur!=null?'<div class="today-sleep">نوم الليلة: من '+esc(S.sleepFrom||"—")+' إلى '+esc(S.sleepTo||"—")+' ('+fmtDur(sDur)+')</div>':"");
+  }
+  $("weekGrid").innerHTML=DAYS.map(function(d,i){
     var s=S.days[d]||{off:false,home:false,love:false,indrive:false};
-    function tg(key,label,onCls){ return '<button class="'+(s[key]?onCls:"")+'" onclick="App.toggleDay(\''+d+'\',\''+key+'\')">'+label+'</button>'; }
+    function tg(key,label,icon,onCls){ return '<button class="'+(s[key]?onCls:"")+'" onclick="App.toggleDay(\''+d+'\',\''+key+'\')"><svg class="ic"><use href="#'+icon+'"/></svg>'+label+'</button>'; }
+    var dt=wdates[i];
+    var isToday=i===todayIdx;
     var lateMark=(S.lateDay===d)?' <span class="chip warn">متأخر</span>':"";
-    return '<div class="dayrow"><div class="dn">'+d+lateMark+'</div><div class="tg">'+tg("off","عطلة","off-on")+tg("home","منزل","on")+tg("love","حبيبتي","on")+tg("indrive","inDrive","on")+'</div></div>';
+    return '<div class="dayrow'+(isToday?" today":"")+'"><div class="dinfo"><div class="dn">'+d+lateMark+'</div><div class="dd">'+dt.getDate()+' '+MONTHS_MA[dt.getMonth()]+'</div></div><div class="tg">'+tg("off","عطلة","i-moon","off-on")+tg("home","منزل","i-home","on")+tg("love","حبيبتي","i-heart","on")+tg("indrive","inDrive","i-zap","on")+'</div>'+(isToday?'<span class="today-badge">اليوم</span>':"")+'</div>';
   }).join("");
+  var workDays=DAYS.filter(function(d){ return !(S.days[d]&&S.days[d].off); });
+  var offDays=DAYS.length-workDays.length;
+  var totalWorkMins=workDays.reduce(function(t,d){ var m=(S.lateDay===d)?wLate:wNormal; return t+(m||0); },0);
   var homeDays=DAYS.filter(function(d){ return S.days[d]&&S.days[d].home; });
   var loveDays=DAYS.filter(function(d){ return S.days[d]&&S.days[d].love; });
   var indDays=DAYS.filter(function(d){ return S.days[d]&&S.days[d].indrive; });
-  $("weekSummary").textContent="أيام المنزل: "+(homeDays.length?homeDays.join("، "):"—")+" · أيام حبيبتك: "+(loveDays.length?loveDays.join("، "):"—")+" · أيام inDrive: "+(indDays.length?indDays.join("، "):"—");
+  $("weekSummary").innerHTML="أيام العمل: <b>"+workDays.length+"</b> · ساعات العمل: <b>"+(wNormal==null?"—":fmtDur(totalWorkMins))+"</b> · أيام العطلة: <b>"+offDays+"</b><br>أيام المنزل: <b>"+(homeDays.length?homeDays.join("، "):"—")+"</b> · أيام حبيبتك: <b>"+(loveDays.length?loveDays.join("، "):"—")+"</b> · أيام inDrive: <b>"+(indDays.length?indDays.join("، "):"—")+"</b>";
 
   // summary
   $("sTotalIncome").textContent=dh(totalIncome);
