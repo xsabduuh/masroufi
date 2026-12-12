@@ -33,8 +33,12 @@ function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 function daysLeft(){
   if(!S.payday) return null;
   var now=new Date(), y=now.getFullYear(), m=now.getMonth();
-  var target=new Date(y,m,Math.min(+S.payday,28));
-  if(target<=now){ target=new Date(y,m+1,Math.min(+S.payday,28)); }
+  function targetFor(yy,mm){
+    var dim=new Date(yy,mm+1,0).getDate();
+    return new Date(yy,mm,Math.min(+S.payday,dim));
+  }
+  var target=targetFor(y,m);
+  if(target<=now){ target=targetFor(y,m+1); }
   return Math.ceil((target-now)/86400000);
 }
 function sum(a,f){ return a.reduce(function(t,x){ return t+(f(x)||0); },0); }
