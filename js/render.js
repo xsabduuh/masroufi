@@ -52,7 +52,8 @@ function render(){
   $("needsLeftStat").innerHTML=num(needsLeft)+" <small>درهم</small>";
   var pct=totalIncome?Math.min(100,Math.max(0,((totalIncome-left)/totalIncome)*100)):0;
   $("spentPct").textContent=Math.round(pct)+"%";
-  $("ringFg").style.strokeDashoffset=(314.2*(1-pct/100)).toFixed(1);
+  var deg=(pct*3.6).toFixed(1);
+  $("ringBox").style.background="conic-gradient(#38bdf8 0deg,#2dd4bf "+deg+"deg,rgba(148,190,230,.2) "+deg+"deg 360deg)";
 
   // inDrive list
   $("indriveList").innerHTML=S.indrive.map(function(x,i){

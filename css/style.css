@@ -20,7 +20,7 @@ body{
 }
 button{font-family:inherit}
 html,body{overflow-x:hidden}
-.wrap{max-width:620px;margin:0 auto;padding:0 16px 168px}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px 190px}
 .tab-page{display:none}
 .tab-page.active{display:block}
 .tab-page section.card:first-child{margin-top:14px}
@@ -39,9 +39,8 @@ html,body{overflow-x:hidden}
 .daily-num small{font-size:1.05rem;font-weight:600;color:var(--ink2);letter-spacing:0}
 .hero .sub{color:var(--ink2);font-size:.9rem;margin-top:2px}
 .ring-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0}
-.ring{position:relative;width:120px;height:120px;flex-shrink:0}
-.ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
-.ring .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring{width:120px;height:120px;flex-shrink:0;border-radius:50%;background:conic-gradient(#38bdf8 0deg,#2dd4bf 0deg,rgba(148,190,230,.2) 0deg 360deg);display:grid;place-items:center}
+.ring .val{width:96px;height:96px;border-radius:50%;background:#0a1e33;display:grid;place-items:center;text-align:center}
 .ring .val b{font-size:1.4rem;font-variant-numeric:tabular-nums}
 .ring-cap{font-size:.72rem;color:var(--ink3);white-space:nowrap}
 .hero .meta{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}

@@ -58,12 +58,7 @@
         <div class="sub" id="heroSub">أدخل راتبك ويوم استلامه في الأسفل</div>
       </div>
       <div class="ring-wrap">
-        <div class="ring">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#2dd4bf"/></linearGradient></defs>
-            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(148,190,230,.2)" stroke-width="9"/>
-            <circle id="ringFg" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="314.2" stroke-dashoffset="314.2"/>
-          </svg>
+        <div class="ring" id="ringBox">
           <div class="val"><b id="spentPct">0%</b></div>
         </div>
         <div class="ring-cap">مخصوم من دخلك</div>
@@ -81,37 +76,6 @@
     <div class="stat teal"><div class="t">الاحتياطي المدّخر</div><div class="v" id="sReserveStat">0 <small>درهم</small></div></div>
     <div class="stat sky"><div class="t">احتياجات متبقية</div><div class="v" id="needsLeftStat">0 <small>درهم</small></div></div>
   </div>
-
-  <!-- 06 Reserve -->
-  <section class="card">
-    <div class="sec-head"><h2>الاحتياطي</h2>
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
-    </div>
-    <p class="sec-sub">مال محفوظ لا يُمسّ إلا للضرورة — وجوده هو ما يجعلك لا تحتاج التسبيق بعد اليوم.</p>
-    <div class="row">
-      <div class="field"><label>هدف الاحتياطي (درهم)</label><input id="resTarget" type="number" min="0" inputmode="numeric" placeholder="مثال: 1000"></div>
-      <div class="field"><label>ادخار هذا الشهر (درهم)</label><input id="resMonthly" type="number" min="0" inputmode="numeric" placeholder="0"></div>
-    </div>
-    <div class="field"><label>المبلغ المدّخر حتى الآن (درهم)</label><input id="resSaved" type="number" min="0" inputmode="numeric" placeholder="0"></div>
-    <div class="bar"><i id="resBar" style="width:0%"></i></div>
-    <div class="kv"><span>تقدّم الاحتياطي</span><b id="resPct">0%</b></div>
-  </section>
-
-  <!-- 07 Plan -->
-  <section class="card">
-    <div class="sec-head"><h2>خطتي</h2>
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>
-    </div>
-    <p class="sec-sub">مرحلتان: الخروج من الأزمة أولاً، ثم الاكتفاء بعدها.</p>
-    <div class="phase" id="phase1">
-      <h3>المرحلة 1 — الخروج من الأزمة</h3>
-      <p id="phase1Text">لا ديون مسجلة.</p>
-    </div>
-    <div class="phase" id="phase2">
-      <h3>المرحلة 2 — ما بعد الأزمة: الاكتفاء</h3>
-      <p id="phase2Text">بعد تسديد الديون، يتحرر مبلغ شهري يذهب للاحتياطي.</p>
-    </div>
-  </section>
 
   <!-- 09 Summary -->
   <section class="card">
@@ -170,7 +134,21 @@
     <div style="margin-top:14px"><div class="kv"><span>مجموع دخل inDrive هذا الشهر</span><b id="indriveTotal">0 درهم</b></div></div>
   </section>
 
-  </div>
+    <!-- 06 Reserve -->
+  <section class="card">
+    <div class="sec-head"><h2>الاحتياطي</h2>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+    </div>
+    <p class="sec-sub">مال محفوظ لا يُمسّ إلا للضرورة — وجوده هو ما يجعلك لا تحتاج التسبيق بعد اليوم.</p>
+    <div class="row">
+      <div class="field"><label>هدف الاحتياطي (درهم)</label><input id="resTarget" type="number" min="0" inputmode="numeric" placeholder="مثال: 1000"></div>
+      <div class="field"><label>ادخار هذا الشهر (درهم)</label><input id="resMonthly" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+    </div>
+    <div class="field"><label>المبلغ المدّخر حتى الآن (درهم)</label><input id="resSaved" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+    <div class="bar"><i id="resBar" style="width:0%"></i></div>
+    <div class="kv"><span>تقدّم الاحتياطي</span><b id="resPct">0%</b></div>
+  </section>
+</div>
 
   <div class="tab-page" id="page-needs">
   <!-- 03 Needs -->
@@ -236,7 +214,22 @@
     <p class="note">اقتراح: ابدأ بمبلغ صغير ثابت (مثلاً 200 درهم) وزده بعد الخروج من الأزمة. هذه حصة هدية، وليست تسديد دين.</p>
   </section>
 
-  </div>
+    <!-- 07 Plan -->
+  <section class="card">
+    <div class="sec-head"><h2>خطتي</h2>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>
+    </div>
+    <p class="sec-sub">مرحلتان: الخروج من الأزمة أولاً، ثم الاكتفاء بعدها.</p>
+    <div class="phase" id="phase1">
+      <h3>المرحلة 1 — الخروج من الأزمة</h3>
+      <p id="phase1Text">لا ديون مسجلة.</p>
+    </div>
+    <div class="phase" id="phase2">
+      <h3>المرحلة 2 — ما بعد الأزمة: الاكتفاء</h3>
+      <p id="phase2Text">بعد تسديد الديون، يتحرر مبلغ شهري يذهب للاحتياطي.</p>
+    </div>
+  </section>
+</div>
 
   <div class="tab-page" id="page-schedule">
   <!-- 08 Schedule -->

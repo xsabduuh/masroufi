@@ -1,5 +1,5 @@
-// مصروفي — Service Worker: يعمل دون إنترنت بعد أول تحميل
-var CACHE = "masroufi-v3";
+// مصروفي — Service Worker: يعمل دون إنترنت بعد أول تحميل، والتحديثات تصل فوراً
+var CACHE = "masroufi-v4";
 var FILES = [
   "./",
   "index.html",
@@ -20,15 +20,16 @@ self.addEventListener("activate", function (e) {
   }));
   self.clients.claim();
 });
+// الشبكة أولاً (ليصل التحديث)، والذاكرة احتياط عند انقطاع الإنترنت
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   e.respondWith(
-    caches.match(e.request).then(function (hit) {
-      return hit || fetch(e.request).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(e.request, copy); }).catch(function () {});
-        return res;
-      }).catch(function () { return caches.match("index.html"); });
+    fetch(e.request).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(e.request, copy); }).catch(function () {});
+      return res;
+    }).catch(function () {
+      return caches.match(e.request).then(function (hit) { return hit || caches.match("index.html"); });
     })
   );
 });
