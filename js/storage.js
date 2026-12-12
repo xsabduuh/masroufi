@@ -3,7 +3,7 @@ var DAYS=["الاثنين","الثلاثاء","الأربعاء","الخميس",
 var QUICK=["بنزين","تدخين","خرجات مع حبيبتي","مصروف الجيب","ملابس","أكل"];
 function blankDays(){ var o={}; DAYS.forEach(function(d){ o[d]={off:false,home:false,love:false,indrive:false}; }); return o; }
 var DEF={
-  salary:"", payday:"", avance:"", avanceDay:15, deductions:"", salaryGot:false, avanceGot:false, resMoves:[],
+  salary:"", payday:"", avance:"", avanceDay:15, deductions:"", salaryGot:false, avanceGot:false, salaryGotDate:"", avanceGotDate:"", salaryGotTs:0, avanceGotTs:0, resMoves:[],
   indrive:[],
   needs:[],
   debtsOut:[], debtsIn:[],
@@ -29,16 +29,25 @@ function $(id){ return document.getElementById(id); }
 function dh(n){ n=Math.round((+n||0)*100)/100; return n.toLocaleString("en-US")+" درهم"; }
 function num(n){ return Math.round(+n||0).toLocaleString("en-US"); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ if(!window._saveWarned){ window._saveWarned=true; try{ toast("تعذّر حفظ البيانات على جهازك — تحقق من مساحة التخزين."); }catch(_){} } } }
+// تاريخ محلي بصيغة YYYY-MM-DD (لا toISOString لأنه بتوقيت UTC وقد يرجّع يوماً سابقاً بعد منتصف الليل)
+function isoLocal(d){ var p=function(n){ return String(n).padStart(2,"0"); }; return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+function todayISO(){ return isoLocal(new Date()); }
+// قراءة مبلغ يقبل الأرقام الهندية/المشرقية والفاصلة العربية (11,75 أو ١١٫٧٥ ← 11.75)
+function parseNum(v){ var s=String(v==null?"":v).replace(/[٠-٩]/g,function(c){ return "٠١٢٣٤٥٦٧٨٩".indexOf(c); }).replace(/[۰-۹]/g,function(c){ return "۰۱۲۳۴۵۶۷۸۹".indexOf(c); }).replace(/[،٫,]/g,".").replace(/[^\d.\-]/g,""); var n=parseFloat(s); return isNaN(n)?0:n; }
 function daysLeft(){
   if(!S.payday) return null;
-  var now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  var now=new Date(); now.setHours(0,0,0,0);
+  var y=now.getFullYear(), m=now.getMonth();
   function targetFor(yy,mm){
     var dim=new Date(yy,mm+1,0).getDate();
     return new Date(yy,mm,Math.min(+S.payday,dim));
   }
   var target=targetFor(y,m);
-  if(target<=now){ target=targetFor(y,m+1); }
-  return Math.ceil((target-now)/86400000);
+  if(target.getTime()<=now.getTime()){
+    if(!S.salaryGot) return 0; // حلّ يوم الراتب ولم يُستلم بعد — 0 يوم، لا قفز للشهر التالي
+    target=targetFor(y,m+1);
+  }
+  return Math.round((target-now)/86400000);
 }
 function sum(a,f){ return a.reduce(function(t,x){ return t+(f(x)||0); },0); }

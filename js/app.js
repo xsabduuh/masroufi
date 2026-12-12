@@ -1,40 +1,48 @@
 var App={
   addIndrive:function(){
-    var amt=+$("indAmount").value;
+    var amt=parseNum($("indAmount").value);
     if(!amt){ alert("اكتب مبلغ دخل inDrive."); return; }
-    var today=new Date().toISOString().slice(0,10);
-    S.indrive.push({amount:amt,label:$("indLabel").value.trim(),date:today});
+    var today=todayISO();
+    S.indrive.push({amount:amt,label:$("indLabel").value.trim(),date:today,ts:Date.now()});
     $("indAmount").value=""; $("indLabel").value=""; render();
   },
   delIndrive:function(i){ if(confirm("حذف هذا الدخل؟")){ S.indrive.splice(i,1); render(); } },
   addNeed:function(){
-    var name=$("needName").value.trim(), amt=+$("needAmt").value;
+    var name=$("needName").value.trim(), amt=parseNum($("needAmt").value);
     if(!name||!amt){ alert("اكتب اسم المصروف ومبلغه."); return; }
     S.needs.push({name:name,amount:amt,kind:$("needKind").value,paid:false,rec:$("needRec").value==="once"?false:true,note:$("needNote").value.trim()});
     $("needName").value=""; $("needAmt").value=""; $("needNote").value=""; render();
   },
-  toggleAvanceGot:function(){ S.avanceGot=!S.avanceGot; render(); },
+  toggleAvanceGot:function(){ S.avanceGot=!S.avanceGot; S.avanceGotDate=S.avanceGot?todayISO():""; S.avanceGotTs=S.avanceGot?Date.now():0; render(); },
+  quickAdd:function(){
+    var amt=parseNum($("quickAmt").value);
+    if(!amt||amt<=0){ alert("اكتب مبلغ المصروف."); return; }
+    var name=$("quickName").value.trim()||"مصروف يومي";
+    S.needs.push({name:name,amount:amt,kind:$("quickKind").value,paid:true,rec:false,note:"",paidDate:todayISO(),paidTs:Date.now()});
+    $("quickAmt").value=""; $("quickName").value=""; render();
+    toast("تم حفظ المصروف ✓ "+dh(amt));
+  },
   askPay:function(i){ PAYOPEN=(PAYOPEN===i)?-1:i; render(); },
   payDebt:function(i){
     var d=S.debtsOut[i]; if(!d) return;
-    var inp=$("payAmt-"+i); var amt=inp?+inp.value:0;
+    var inp=$("payAmt-"+i); var amt=inp?parseNum(inp.value):0;
     var rem=Math.max(0,(+d.total||0)-(+d.paid||0));
     if(!amt||amt<=0){ alert("اكتب مبلغ الدفعة."); return; }
     if(amt>rem){ amt=rem; }
     d.paid=(+d.paid||0)+amt;
     if(!Array.isArray(d.payments)) d.payments=[];
-    d.payments.push({amount:amt,date:new Date().toISOString().slice(0,10)});
+    d.payments.push({amount:amt,date:todayISO(),ts:Date.now()});
     PAYOPEN=-1; render();
   },
   resDeposit:function(){
-    var amt=+$("resMoveAmt").value; if(!amt||amt<=0){ alert("اكتب مبلغ الإيداع."); return; }
+    var amt=parseNum($("resMoveAmt").value); if(!amt||amt<=0){ alert("اكتب مبلغ الإيداع."); return; }
     S.resSaved=(+S.resSaved||0)+amt;
     if(!Array.isArray(S.resMoves)) S.resMoves=[];
-    S.resMoves.push({type:"in",amount:amt,reason:$("resMoveReason").value.trim(),date:new Date().toISOString().slice(0,10)});
+    S.resMoves.push({type:"in",amount:amt,reason:$("resMoveReason").value.trim(),date:todayISO(),ts:Date.now()});
     $("resMoveAmt").value=""; $("resMoveReason").value=""; render();
   },
   resWithdraw:function(){
-    var amt=+$("resMoveAmt").value; var reason=$("resMoveReason").value.trim();
+    var amt=parseNum($("resMoveAmt").value); var reason=$("resMoveReason").value.trim();
     if(!amt||amt<=0){ alert("اكتب مبلغ السحب."); return; }
     if(!reason){ alert("اكتب سبب السحب — الاحتياطي لا يُسحب بلا سبب."); return; }
     var bal=+S.resSaved||0;
@@ -42,40 +50,108 @@ var App={
     if(!confirm("سحب "+dh(amt)+" من الاحتياطي؟\nالسبب: "+reason+"\nسيصبح الاحتياطي: "+dh(bal-amt))) return;
     S.resSaved=bal-amt;
     if(!Array.isArray(S.resMoves)) S.resMoves=[];
-    S.resMoves.push({type:"out",amount:amt,reason:reason,date:new Date().toISOString().slice(0,10)});
+    S.resMoves.push({type:"out",amount:amt,reason:reason,date:todayISO(),ts:Date.now()});
     $("resMoveAmt").value=""; $("resMoveReason").value=""; render();
   },
-  toggleSalaryGot:function(){ S.salaryGot=!S.salaryGot; render(); },
+  toggleSalaryGot:function(){ S.salaryGot=!S.salaryGot; S.salaryGotDate=S.salaryGot?todayISO():""; S.salaryGotTs=S.salaryGot?Date.now():0; render(); },
   newMonth:function(){
     var once=S.needs.filter(function(n){ return n.rec===false; }).length;
     if(!confirm("بدء شهر جديد؟\n• المصاريف الشهرية تصبح غير مدفوعة\n• مصاريف «مرة واحدة» ("+once+") تُحذف\n• دخل inDrive يُمسح\n• استلام الراتب يُلغى\nالديون والاحتياطي والخطة تبقى كما هي.")) return;
     S.needs=S.needs.filter(function(n){ return n.rec!==false; });
     S.needs.forEach(function(n){ n.paid=false; });
-    S.indrive=[]; S.salaryGot=false; render();
+    S.indrive=[]; S.salaryGot=false; S.salaryGotDate=""; S.salaryGotTs=0; S.salaryGotTs=0; S.avanceGot=false; S.avanceGotDate=""; S.avanceGotTs=0; S.avanceGotTs=0; render();
   },
-  toggleNeed:function(i){ S.needs[i].paid=!S.needs[i].paid; render(); },
+  toggleNeed:function(i){ var n=S.needs[i]; n.paid=!n.paid; if(n.paid&&!n.paidDate){ n.paidDate=todayISO(); n.paidTs=Date.now(); } if(!n.paid){ n.paidDate=null; n.paidTs=0; } render(); },
   delNeed:function(i){ if(confirm("حذف هذا المصروف؟")){ S.needs.splice(i,1); render(); } },
   quickNeed:function(name){ $("needName").value=name; $("needAmt").focus(); },
   addDebtOut:function(){
-    var name=$("debtName").value.trim(), total=+$("debtTotal").value, monthly=+$("debtMonthly").value;
+    var name=$("debtName").value.trim(), total=parseNum($("debtTotal").value), monthly=parseNum($("debtMonthly").value);
     if(!name||!total){ alert("اكتب لمن الدين ومجموعه."); return; }
-    S.debtsOut.push({name:name,total:total,paid:0,monthly:monthly||0});
-    $("debtName").value=""; $("debtTotal").value=""; $("debtMonthly").value=""; render();
+    var due=parseNum($("debtDue").value);
+    S.debtsOut.push({name:name,total:total,paid:0,monthly:monthly||0,dueDay:(due>=1&&due<=31)?due:null,payments:[]});
+    $("debtName").value=""; $("debtTotal").value=""; $("debtMonthly").value=""; $("debtDue").value=""; render();
   },
   delDebtOut:function(i){ if(confirm("حذف هذا الدين؟")){ S.debtsOut.splice(i,1); render(); } },
   addDebtIn:function(){
-    var name=$("dinName").value.trim(), amt=+$("dinAmt").value;
+    var name=$("dinName").value.trim(), amt=parseNum($("dinAmt").value);
     if(!name||!amt){ alert("اكتب من المدين والمبلغ."); return; }
     S.debtsIn.push({name:name,amount:amt,date:$("dinDate").value.trim()});
     $("dinName").value=""; $("dinAmt").value=""; $("dinDate").value=""; render();
   },
   delDebtIn:function(i){ if(confirm("حذف هذا الدين؟")){ S.debtsIn.splice(i,1); render(); } },
   toggleDay:function(day,key){ S.days[day][key]=!S.days[day][key]; render(); },
+  editTx:function(key){ TXEDIT=key; render(); },
+  cancelTx:function(){ TXEDIT=null; render(); },
+  saveTx:function(){
+    if(!TXEDIT) return;
+    var parts=TXEDIT.split(":"), kind=parts[0];
+    var amt=parseNum($("txAmt").value);
+    var note=$("txNote")?$("txNote").value.trim():"";
+    var date=$("txDate")?$("txDate").value.trim():"";
+    if(kind==="indrive"){
+      var x=S.indrive[+parts[1]]; if(!x) return;
+      if(!amt||amt<=0){ alert("اكتب مبلغاً صحيحاً."); return; }
+      x.amount=amt; x.label=note; var nd=normDateInput(date,x.date); if(nd) x.date=nd;
+    }else if(kind==="need"){
+      var n=S.needs[+parts[1]]; if(!n) return;
+      if(!amt||amt<=0){ alert("اكتب مبلغاً صحيحاً."); return; }
+      n.amount=amt; n.note=note; var nd2=normDateInput(date,n.paidDate); if(nd2) n.paidDate=nd2;
+    }else if(kind==="debtPay"){
+      var d=S.debtsOut[+parts[1]]; if(!d||!d.payments) return;
+      var p=d.payments[+parts[2]]; if(!p) return;
+      if(!amt||amt<=0){ alert("اكتب مبلغاً صحيحاً."); return; }
+      var newPaid=(+d.paid||0)+(amt-(+p.amount||0));
+      if(newPaid<0){ alert("المبلغ أكبر من المسدَّد."); return; }
+      d.paid=newPaid; p.amount=amt; var nd3=normDateInput(date,p.date); if(nd3) p.date=nd3;
+    }else if(kind==="res"){
+      var m=(S.resMoves||[])[+parts[1]]; if(!m) return;
+      if(!amt||amt<=0){ alert("اكتب مبلغاً صحيحاً."); return; }
+      var signed=function(v){ return m.type==="out"?-v:v; };
+      var newBal=(+S.resSaved||0)-signed(+m.amount||0)+signed(amt);
+      if(newBal<0){ alert("التعديل يجعل الاحتياطي سالباً."); return; }
+      S.resSaved=newBal; m.amount=amt; m.reason=note; var nd4=normDateInput(date,m.date); if(nd4) m.date=nd4;
+    }else if(kind==="salary"||kind==="avance"){
+      var nd5=normDateInput(date, kind==="salary"?S.salaryGotDate:S.avanceGotDate);
+      if(kind==="salary") S.salaryGotDate=nd5||S.salaryGotDate; else S.avanceGotDate=nd5||S.avanceGotDate;
+    }
+    TXEDIT=null; render();
+  },
+  delTx:function(key){
+    var parts=key.split(":"), kind=parts[0];
+    if(kind==="indrive"){
+      if(!confirm("حذف دخل inDrive هذا؟")) return;
+      S.indrive.splice(+parts[1],1);
+    }else if(kind==="need"){
+      var n=S.needs[+parts[1]]; if(!n) return;
+      if(!confirm("حذف هذه الحركة؟ سيعود المصروف «"+n.name+"» إلى «غير مدفوع» ويبقى في خطتك.")) return;
+      n.paid=false; n.paidDate=null; n.paidTs=0;
+    }else if(kind==="debtPay"){
+      var d=S.debtsOut[+parts[1]]; if(!d||!d.payments) return;
+      var p=d.payments[+parts[2]]; if(!p) return;
+      if(!confirm("حذف دفعة "+dh(p.amount)+" من دين «"+d.name+"»؟")) return;
+      d.paid=Math.max(0,(+d.paid||0)-(+p.amount||0));
+      d.payments.splice(+parts[2],1);
+    }else if(kind==="res"){
+      var m=(S.resMoves||[])[+parts[1]]; if(!m) return;
+      var signed=m.type==="out"?-(+m.amount||0):(+m.amount||0);
+      var newBal=(+S.resSaved||0)-signed;
+      if(newBal<0){ alert("لا يمكن حذف هذه الحركة — الرصيد الحالي أقل منها."); return; }
+      if(!confirm("حذف هذه الحركة من الاحتياطي؟")) return;
+      S.resSaved=newBal; S.resMoves.splice(+parts[1],1);
+    }else if(kind==="salary"){
+      if(!confirm("حذف حركة استلام الراتب؟ سيعود إلى «لم أستلم الراتب بعد».")) return;
+      S.salaryGot=false; S.salaryGotDate=""; S.salaryGotTs=0;
+    }else if(kind==="avance"){
+      if(!confirm("حذف حركة أخذ التسبيق؟ سيعود إلى «لم آخذ التسبيق بعد».")) return;
+      S.avanceGot=false; S.avanceGotDate=""; S.avanceGotTs=0;
+    }
+    render();
+  },
   go:function(name){ showTab(name); },
   resetAll:function(){ if(confirm("مسح كل شيء والبدء من صفر؟ ستفقد كل البيانات.")){ localStorage.removeItem(KEY); location.reload(); } }
 };
 ["salary","payday","avance","avanceDay","deductions","parents","resTarget","resMonthly"].forEach(function(id){
-  $(id).addEventListener("input",function(e){ S[id]=e.target.value===""?"":+e.target.value; render(); });
+  $(id).addEventListener("input",function(e){ S[id]=e.target.value===""?"":parseNum(e.target.value); render(); });
 });
 function normTime(v){
   var d=String(v||"").replace(/\D/g,"");
@@ -100,10 +176,13 @@ function normTime(v){
 });
 $("lateDay").addEventListener("change",function(e){ S.lateDay=e.target.value; render(); });
 $("needQuick").innerHTML=QUICK.map(function(q){ return '<button onclick="App.quickNeed(\''+q+'\')">'+q+'</button>'; }).join("");
-try{ $("todayDate").textContent=new Intl.DateTimeFormat("ar",{weekday:"long",day:"numeric",month:"long"}).format(new Date()); }catch(e){}
+try{ $("todayDate").textContent=new Intl.DateTimeFormat("ar-MA-u-nu-latn",{weekday:"long",day:"numeric",month:"long"}).format(new Date()); }catch(e){}
 if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){} }
 // ---- تبويبات التطبيق: كل قسم شاشة مستقلة ----
-var TABS=["home","plan","income","needs","debts","schedule"];
+var TABS=["home","plan","income","needs","debts","schedule","history"];
+var TXEDIT=null; // مفتاح الحركة المفتوح فيها نموذج التعديل داخل السجل
+function toast(msg){ var el=$("toast"); if(!el) return; el.textContent=msg; el.classList.add("show"); clearTimeout(window._toastT); window._toastT=setTimeout(function(){ el.classList.remove("show"); },2500); }
+function normDateInput(v,fallback){ var s=String(v||"").trim(); var m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if(m){ var d=new Date(+m[1],+m[2]-1,+m[3]); if(!isNaN(d.getTime())) return isoLocal(d); } var m2=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/); if(m2){ var d2=new Date(+m2[3],+m2[2]-1,+m2[1]); if(!isNaN(d2.getTime())) return isoLocal(d2); } return fallback; }
 function tabFromHash(){ var h=(location.hash||"").replace("#",""); return TABS.indexOf(h)>=0?h:"home"; }
 function showTab(name){
   if(TABS.indexOf(name)<0) name="home";

@@ -1,5 +1,5 @@
 // مصروفي — Service Worker: يعمل دون إنترنت بعد أول تحميل، والتحديثات تصل فوراً
-var CACHE = "masroufi-v9";
+var CACHE = "masroufi-v10";
 var FILES = [
   "./",
   "index.html",
@@ -28,9 +28,9 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   e.respondWith(
-    fetch(e.request).then(function (res) {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(e.request, copy); }).catch(function () {});
+    Promise.race([fetch(e.request), new Promise(function (res) { setTimeout(function () { res(null); }, 3000); })]).then(function (res) {
+      if(!res) throw new Error("timeout");
+      if(res.ok){ var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }).catch(function () {}); }
       return res;
     }).catch(function () {
       return caches.match(e.request).then(function (hit) { return hit || caches.match("index.html"); });

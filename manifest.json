@@ -48,6 +48,16 @@
     {
       "name": "الدخل",
       "url": "index.html#income"
+    },
+    {
+      "name": "سجل المعاملات",
+      "url": "/#history",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ],
   "start_url": "./index.html",
