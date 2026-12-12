@@ -33,6 +33,22 @@
     <div class="date-chip" id="todayDate">—</div>
   </div>
 
+  <div class="tab-page active" id="page-home">
+
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M5 6v3a7 7 0 0 0 14 0V6"/><path d="M12 16v5"/><path d="M8 21h8"/></svg>
+      </div>
+      <div>
+        <h1>مصروفي</h1>
+        <small>دخلك · مصاريفك · ديونك · مواعيدك</small>
+      </div>
+    </div>
+    <div class="date-chip" id="todayDate">—</div>
+  </div>
+
   <!-- Hero -->
   <div class="hero">
     <div class="label">مصروفك اليومي حتى الراتب</div>
@@ -66,9 +82,64 @@
     <div class="stat sky"><div class="t">احتياجات متبقية</div><div class="v" id="needsLeftStat">0 <small>درهم</small></div></div>
   </div>
 
+  <!-- 06 Reserve -->
+  <section class="card">
+    <div class="sec-head"><h2>الاحتياطي</h2>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+    </div>
+    <p class="sec-sub">مال محفوظ لا يُمسّ إلا للضرورة — وجوده هو ما يجعلك لا تحتاج التسبيق بعد اليوم.</p>
+    <div class="row">
+      <div class="field"><label>هدف الاحتياطي (درهم)</label><input id="resTarget" type="number" min="0" inputmode="numeric" placeholder="مثال: 1000"></div>
+      <div class="field"><label>ادخار هذا الشهر (درهم)</label><input id="resMonthly" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+    </div>
+    <div class="field"><label>المبلغ المدّخر حتى الآن (درهم)</label><input id="resSaved" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+    <div class="bar"><i id="resBar" style="width:0%"></i></div>
+    <div class="kv"><span>تقدّم الاحتياطي</span><b id="resPct">0%</b></div>
+  </section>
+
+  <!-- 07 Plan -->
+  <section class="card">
+    <div class="sec-head"><h2>خطتي</h2>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>
+    </div>
+    <p class="sec-sub">مرحلتان: الخروج من الأزمة أولاً، ثم الاكتفاء بعدها.</p>
+    <div class="phase" id="phase1">
+      <h3>المرحلة 1 — الخروج من الأزمة</h3>
+      <p id="phase1Text">لا ديون مسجلة.</p>
+    </div>
+    <div class="phase" id="phase2">
+      <h3>المرحلة 2 — ما بعد الأزمة: الاكتفاء</h3>
+      <p id="phase2Text">بعد تسديد الديون، يتحرر مبلغ شهري يذهب للاحتياطي.</p>
+    </div>
+  </section>
+
+  <!-- 09 Summary -->
+  <section class="card">
+    <div class="sec-head"><h2>الخلاصة: كيف أمرّر شهري؟</h2>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>
+    </div>
+    <p class="sec-sub">الحساب النهائي — يتحدث تلقائياً مع كل تغيير.</p>
+    <div class="kv"><span>الدخل الكلي (راتب + inDrive)</span><b id="sTotalIncome">0 درهم</b></div>
+    <div class="kv"><span>− الاحتياجات المتبقية</span><b class="neg" id="sNeeds">0 درهم</b></div>
+    <div class="kv"><span>− أقساط الديون</span><b class="neg" id="sDebts">0 درهم</b></div>
+    <div class="kv"><span>− حصة الوالدين</span><b class="neg" id="sParents">0 درهم</b></div>
+    <div class="kv"><span>− ادخار الاحتياطي هذا الشهر</span><b class="neg" id="sReserve">0 درهم</b></div>
+    <div class="kv total"><span>المتبقي لك</span><b id="sLeft">0 درهم</b></div>
+    <div id="verdict"></div>
+    <p class="note">قاعدة ذهبية: الثانوي يُشترى فقط من المتبقي بعد الضروري — أما الاحتياطي فلا يُمسّ.</p>
+  </section>
+
+  <div class="resetrow">
+    <button class="btn ghost" onclick="App.resetAll()">مسح كل شيء والبدء من صفر</button>
+    <span>يُحفظ كل شيء تلقائياً على جهازك.</span>
+  </div>
+  <footer>مصروفي — أنت تضع كل شيء، والتطبيق يحسب الباقي.</footer>
+  </div>
+
+  <div class="tab-page" id="page-income">
   <!-- 01 Income -->
   <section class="card">
-    <div class="sec-head"><span class="num">01</span><h2>الدخل الشهري</h2>
+    <div class="sec-head"><h2>الدخل الشهري</h2>
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 10h20"/><circle cx="17" cy="15" r="1.4" fill="#7dd3fc" stroke="none"/></svg></span>
     </div>
     <p class="sec-sub">راتبك الأساسي، والتسبيق الذي تأخذه وسط الشهر.</p>
@@ -86,7 +157,7 @@
 
   <!-- 02 inDrive -->
   <section class="card">
-    <div class="sec-head"><span class="num">02</span><h2>دخل inDrive</h2>
+    <div class="sec-head"><h2>دخل inDrive</h2>
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14"/><path d="M6 17l1.5-5h9L18 17"/><circle cx="8" cy="18.5" r="1.6"/><circle cx="16" cy="18.5" r="1.6"/></svg></span>
     </div>
     <p class="sec-sub">دخل مساعد فقط — هدفه أن يساعدك على الاكتفاء، بلا ضغط. سجّل كل مبلغ يدخل لك منه.</p>
@@ -99,9 +170,12 @@
     <div style="margin-top:14px"><div class="kv"><span>مجموع دخل inDrive هذا الشهر</span><b id="indriveTotal">0 درهم</b></div></div>
   </section>
 
+  </div>
+
+  <div class="tab-page" id="page-needs">
   <!-- 03 Needs -->
   <section class="card">
-    <div class="sec-head"><span class="num">03</span><h2>المصاريف والاحتياجات</h2>
+    <div class="sec-head"><h2>المصاريف والاحتياجات</h2>
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span>
     </div>
     <p class="sec-sub">كل مصروف يخرج منك — صنّفه ضروري أو ثانوي، وعلّم ما دفعته. الخلط بينهما هو ما يصنع العجز.</p>
@@ -120,9 +194,12 @@
     </div>
   </section>
 
+  </div>
+
+  <div class="tab-page" id="page-debts">
   <!-- 04 Debts -->
   <section class="card">
-    <div class="sec-head"><span class="num">04</span><h2>الديون والسلف</h2>
+    <div class="sec-head"><h2>الديون والسلف</h2>
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
     </div>
     <p class="sec-sub">ديون عليك — وديون لك عند الآخرين. كل دين له قسط شهري وتقدّم واضح.</p>
@@ -151,7 +228,7 @@
 
   <!-- 05 Parents -->
   <section class="card">
-    <div class="sec-head"><span class="num">05</span><h2>حصة الوالدين</h2>
+    <div class="sec-head"><h2>حصة الوالدين</h2>
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a7 7 0 0 1 14 0c0 5.5-7 10-7 10z"/></svg></span>
     </div>
     <p class="sec-sub">حصة شهرية تعطيها لوالديك — رمزية، لكي يُقال إنك تعطيهم، حتى وهم مكتفون.</p>
@@ -159,40 +236,12 @@
     <p class="note">اقتراح: ابدأ بمبلغ صغير ثابت (مثلاً 200 درهم) وزده بعد الخروج من الأزمة. هذه حصة هدية، وليست تسديد دين.</p>
   </section>
 
-  <!-- 06 Reserve -->
-  <section class="card">
-    <div class="sec-head"><span class="num">06</span><h2>الاحتياطي</h2>
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
-    </div>
-    <p class="sec-sub">مال محفوظ لا يُمسّ إلا للضرورة — وجوده هو ما يجعلك لا تحتاج التسبيق بعد اليوم.</p>
-    <div class="row">
-      <div class="field"><label>هدف الاحتياطي (درهم)</label><input id="resTarget" type="number" min="0" inputmode="numeric" placeholder="مثال: 1000"></div>
-      <div class="field"><label>ادخار هذا الشهر (درهم)</label><input id="resMonthly" type="number" min="0" inputmode="numeric" placeholder="0"></div>
-    </div>
-    <div class="field"><label>المبلغ المدّخر حتى الآن (درهم)</label><input id="resSaved" type="number" min="0" inputmode="numeric" placeholder="0"></div>
-    <div class="bar"><i id="resBar" style="width:0%"></i></div>
-    <div class="kv"><span>تقدّم الاحتياطي</span><b id="resPct">0%</b></div>
-  </section>
+  </div>
 
-  <!-- 07 Plan -->
-  <section class="card">
-    <div class="sec-head"><span class="num">07</span><h2>خطتي</h2>
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>
-    </div>
-    <p class="sec-sub">مرحلتان: الخروج من الأزمة أولاً، ثم الاكتفاء بعدها.</p>
-    <div class="phase" id="phase1">
-      <h3>المرحلة 1 — الخروج من الأزمة</h3>
-      <p id="phase1Text">لا ديون مسجلة.</p>
-    </div>
-    <div class="phase" id="phase2">
-      <h3>المرحلة 2 — ما بعد الأزمة: الاكتفاء</h3>
-      <p id="phase2Text">بعد تسديد الديون، يتحرر مبلغ شهري يذهب للاحتياطي.</p>
-    </div>
-  </section>
-
+  <div class="tab-page" id="page-schedule">
   <!-- 08 Schedule -->
   <section class="card">
-    <div class="sec-head"><span class="num">08</span><h2>مواعيدي</h2>
+    <div class="sec-head"><h2>مواعيدي</h2>
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
     </div>
     <p class="sec-sub">أوقات العمل والنوم، وأيام المنزل ولقاء الحب وinDrive — اضغط على اليوم لتفعيل ما فيه.</p>
@@ -213,33 +262,19 @@
     <p class="note" id="weekSummary"></p>
   </section>
 
-  <!-- 09 Summary -->
-  <section class="card">
-    <div class="sec-head"><span class="num">09</span><h2>الخلاصة: كيف أمرّر شهري؟</h2>
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>
-    </div>
-    <p class="sec-sub">الحساب النهائي — يتحدث تلقائياً مع كل تغيير.</p>
-    <div class="kv"><span>الدخل الكلي (راتب + inDrive)</span><b id="sTotalIncome">0 درهم</b></div>
-    <div class="kv"><span>− الاحتياجات المتبقية</span><b class="neg" id="sNeeds">0 درهم</b></div>
-    <div class="kv"><span>− أقساط الديون</span><b class="neg" id="sDebts">0 درهم</b></div>
-    <div class="kv"><span>− حصة الوالدين</span><b class="neg" id="sParents">0 درهم</b></div>
-    <div class="kv"><span>− ادخار الاحتياطي هذا الشهر</span><b class="neg" id="sReserve">0 درهم</b></div>
-    <div class="kv total"><span>المتبقي لك</span><b id="sLeft">0 درهم</b></div>
-    <div id="verdict"></div>
-    <p class="note">قاعدة ذهبية: الثانوي يُشترى فقط من المتبقي بعد الضروري — أما الاحتياطي فلا يُمسّ.</p>
-  </section>
-
-  <div class="resetrow">
-    <button class="btn ghost" onclick="App.resetAll()">مسح كل شيء والبدء من صفر</button>
-    <span>يُحفظ كل شيء تلقائياً على جهازك.</span>
   </div>
-  <footer>مصروفي — أنت تضع كل شيء، والتطبيق يحسب الباقي.</footer>
 </div>
 
-<div class="bottombar"><div class="in">
-  <div><div class="t">مصروفك اليومي</div><div class="v"><span id="dailyBar">—</span> <small>درهم / يوم</small></div></div>
-  <div class="left">المتبقي لك<b id="sLeftBar">0 درهم</b></div>
-</div></div>
+<div class="bottomnav">
+  <div class="status"><span>المتبقي لك: <b id="sLeftBar">0 درهم</b></span><span>مصروفك اليومي: <b id="dailyBar">—</b> درهم</span></div>
+  <nav>
+    <button data-tab="home" class="active" onclick="App.go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>الرئيسية</span></button>
+    <button data-tab="income" onclick="App.go('income')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 10h20"/><circle cx="17" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg><span>الدخل</span></button>
+    <button data-tab="needs" onclick="App.go('needs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>المصاريف</span></button>
+    <button data-tab="debts" onclick="App.go('debts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>الديون</span></button>
+    <button data-tab="schedule" onclick="App.go('schedule')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>المواعيد</span></button>
+  </nav>
+</div>
 
 <script src="js/storage.js"></script>
 <script src="js/render.js"></script>

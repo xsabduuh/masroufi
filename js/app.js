@@ -31,6 +31,7 @@ var App={
   },
   delDebtIn:function(i){ if(confirm("حذف هذا الدين؟")){ S.debtsIn.splice(i,1); render(); } },
   toggleDay:function(day,key){ S.days[day][key]=!S.days[day][key]; render(); },
+  go:function(name){ showTab(name); },
   resetAll:function(){ if(confirm("مسح كل شيء والبدء من صفر؟ ستفقد كل البيانات.")){ localStorage.removeItem(KEY); location.reload(); } }
 };
 ["salary","payday","avance","avanceDay","deductions","parents","resTarget","resMonthly","resSaved"].forEach(function(id){
@@ -43,4 +44,20 @@ $("lateDay").addEventListener("change",function(e){ S.lateDay=e.target.value; re
 $("needQuick").innerHTML=QUICK.map(function(q){ return '<button onclick="App.quickNeed(\''+q+'\')">'+q+'</button>'; }).join("");
 try{ $("todayDate").textContent=new Intl.DateTimeFormat("ar",{weekday:"long",day:"numeric",month:"long"}).format(new Date()); }catch(e){}
 if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){} }
+// ---- تبويبات التطبيق: كل قسم شاشة مستقلة ----
+var TABS=["home","income","needs","debts","schedule"];
+function tabFromHash(){ var h=(location.hash||"").replace("#",""); return TABS.indexOf(h)>=0?h:"home"; }
+function showTab(name){
+  if(TABS.indexOf(name)<0) name="home";
+  TABS.forEach(function(t){
+    var p=document.getElementById("page-"+t);
+    if(p) p.classList.toggle("active",t===name);
+    var b=document.querySelector('[data-tab="'+t+'"]');
+    if(b) b.classList.toggle("active",t===name);
+  });
+  if(location.hash!=="#"+name){ try{ history.replaceState(null,"","#"+name); }catch(e){} }
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",function(){ showTab(tabFromHash()); });
+showTab(tabFromHash());
 render();
