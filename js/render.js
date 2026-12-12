@@ -53,7 +53,7 @@ function render(){
   var pct=totalIncome?Math.min(100,Math.max(0,((totalIncome-left)/totalIncome)*100)):0;
   $("spentPct").textContent=Math.round(pct)+"%";
   var deg=(pct*3.6).toFixed(1);
-  $("ringBox").style.background="conic-gradient(#a7f3d0 0deg,#34d399 "+deg+"deg,rgba(255,255,255,.28) "+deg+"deg 360deg)";
+  $("ringBox").style.background="conic-gradient(#6ee7b7 0deg,#34d399 "+deg+"deg,rgba(255,255,255,.18) "+deg+"deg 360deg)";
 
   // الخطوة التالية: شيء واحد واضح، بلا تشتيت (نية التنفيذ)
   var ns=$("nextStep");
