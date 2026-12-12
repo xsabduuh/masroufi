@@ -1,0 +1,46 @@
+var App={
+  addIndrive:function(){
+    var amt=+$("indAmount").value;
+    if(!amt){ alert("اكتب مبلغ دخل inDrive."); return; }
+    var today=new Date().toISOString().slice(0,10);
+    S.indrive.push({amount:amt,label:$("indLabel").value.trim(),date:today});
+    $("indAmount").value=""; $("indLabel").value=""; render();
+  },
+  delIndrive:function(i){ if(confirm("حذف هذا الدخل؟")){ S.indrive.splice(i,1); render(); } },
+  addNeed:function(){
+    var name=$("needName").value.trim(), amt=+$("needAmt").value;
+    if(!name||!amt){ alert("اكتب اسم المصروف ومبلغه."); return; }
+    S.needs.push({name:name,amount:amt,kind:$("needKind").value,paid:false});
+    $("needName").value=""; $("needAmt").value=""; render();
+  },
+  toggleNeed:function(i){ S.needs[i].paid=!S.needs[i].paid; render(); },
+  delNeed:function(i){ if(confirm("حذف هذا المصروف؟")){ S.needs.splice(i,1); render(); } },
+  quickNeed:function(name){ $("needName").value=name; $("needAmt").focus(); },
+  addDebtOut:function(){
+    var name=$("debtName").value.trim(), total=+$("debtTotal").value, monthly=+$("debtMonthly").value;
+    if(!name||!total){ alert("اكتب لمن الدين ومجموعه."); return; }
+    S.debtsOut.push({name:name,total:total,paid:0,monthly:monthly||0});
+    $("debtName").value=""; $("debtTotal").value=""; $("debtMonthly").value=""; render();
+  },
+  delDebtOut:function(i){ if(confirm("حذف هذا الدين؟")){ S.debtsOut.splice(i,1); render(); } },
+  addDebtIn:function(){
+    var name=$("dinName").value.trim(), amt=+$("dinAmt").value;
+    if(!name||!amt){ alert("اكتب من المدين والمبلغ."); return; }
+    S.debtsIn.push({name:name,amount:amt,date:$("dinDate").value.trim()});
+    $("dinName").value=""; $("dinAmt").value=""; $("dinDate").value=""; render();
+  },
+  delDebtIn:function(i){ if(confirm("حذف هذا الدين؟")){ S.debtsIn.splice(i,1); render(); } },
+  toggleDay:function(day,key){ S.days[day][key]=!S.days[day][key]; render(); },
+  resetAll:function(){ if(confirm("مسح كل شيء والبدء من صفر؟ ستفقد كل البيانات.")){ localStorage.removeItem(KEY); location.reload(); } }
+};
+["salary","payday","avance","avanceDay","deductions","parents","resTarget","resMonthly","resSaved"].forEach(function(id){
+  $(id).addEventListener("input",function(e){ S[id]=e.target.value===""?"":+e.target.value; render(); });
+});
+["sleepFrom","sleepTo","workFrom","workTo","lateFrom","lateTo"].forEach(function(id){
+  $(id).addEventListener("input",function(e){ S[id]=e.target.value; render(); });
+});
+$("lateDay").addEventListener("change",function(e){ S.lateDay=e.target.value; render(); });
+$("needQuick").innerHTML=QUICK.map(function(q){ return '<button onclick="App.quickNeed(\''+q+'\')">'+q+'</button>'; }).join("");
+try{ $("todayDate").textContent=new Intl.DateTimeFormat("ar",{weekday:"long",day:"numeric",month:"long"}).format(new Date()); }catch(e){}
+if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){} }
+render();
