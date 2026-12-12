@@ -65,7 +65,7 @@ section.card{background:var(--card);border:1px solid var(--line);border-radius:v
 .field input,.field select{width:100%;background:var(--card3);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;font-size:1.02rem;font-family:inherit;font-variant-numeric:tabular-nums;outline:none;transition:border-color .15s,box-shadow .15s}
 .field input:focus,.field select:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(56,189,248,.18)}
 .field input::placeholder{color:#5b7389}
-.field input[type=time]{direction:ltr;text-align:end}
+.field input.time-txt{direction:ltr;text-align:center;letter-spacing:2px;font-variant-numeric:tabular-nums}
 .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
 .item{display:flex;align-items:center;gap:12px;background:var(--card3);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 13px;margin-bottom:9px}
 .item.paid{opacity:.5}

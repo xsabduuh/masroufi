@@ -37,8 +37,26 @@ var App={
 ["salary","payday","avance","avanceDay","deductions","parents","resTarget","resMonthly","resSaved"].forEach(function(id){
   $(id).addEventListener("input",function(e){ S[id]=e.target.value===""?"":+e.target.value; render(); });
 });
+function normTime(v){
+  var d=String(v||"").replace(/\D/g,"");
+  if(!d) return "";
+  if(d.length===1) d="0"+d+"00";
+  else if(d.length===2) d=d+"00";
+  else if(d.length===3) d="0"+d;
+  d=d.slice(0,4);
+  var h=+d.slice(0,2), m=+d.slice(2,4);
+  if(h>23) h=23; if(m>59) m=59;
+  return ("0"+h).slice(-2)+":"+("0"+m).slice(-2);
+}
 ["sleepFrom","sleepTo","workFrom","workTo","lateFrom","lateTo"].forEach(function(id){
-  $(id).addEventListener("input",function(e){ S[id]=e.target.value; render(); });
+  $(id).addEventListener("input",function(e){
+    e.target.value=e.target.value.replace(/[^0-9:]/g,"").slice(0,5);
+    S[id]=e.target.value; render();
+  });
+  $(id).addEventListener("change",function(e){
+    var nv=normTime(e.target.value);
+    e.target.value=nv; S[id]=nv; render();
+  });
 });
 $("lateDay").addEventListener("change",function(e){ S.lateDay=e.target.value; render(); });
 $("needQuick").innerHTML=QUICK.map(function(q){ return '<button onclick="App.quickNeed(\''+q+'\')">'+q+'</button>'; }).join("");

@@ -239,17 +239,17 @@
     </div>
     <p class="sec-sub">أوقات العمل والنوم، وأيام المنزل ولقاء الحب وinDrive — اضغط على اليوم لتفعيل ما فيه.</p>
     <div class="row">
-      <div class="field"><label>النوم من</label><input id="sleepFrom" type="time"></div>
-      <div class="field"><label>النوم إلى</label><input id="sleepTo" type="time"></div>
+      <div class="field"><label>النوم من</label><input id="sleepFrom" class="time-txt" type="text" inputmode="numeric" placeholder="22:00" maxlength="5"></div>
+      <div class="field"><label>النوم إلى</label><input id="sleepTo" class="time-txt" type="text" inputmode="numeric" placeholder="07:00" maxlength="5"></div>
     </div>
     <div class="row">
-      <div class="field"><label>العمل من</label><input id="workFrom" type="time"></div>
-      <div class="field"><label>العمل إلى</label><input id="workTo" type="time"></div>
+      <div class="field"><label>العمل من</label><input id="workFrom" class="time-txt" type="text" inputmode="numeric" placeholder="07:00" maxlength="5"></div>
+      <div class="field"><label>العمل إلى</label><input id="workTo" class="time-txt" type="text" inputmode="numeric" placeholder="16:00" maxlength="5"></div>
     </div>
+    <div class="field"><label>اليوم المتأخر (3م – 11م)</label><select id="lateDay"><option value="">— لا يوجد —</option></select></div>
     <div class="row">
-      <div class="field"><label>اليوم المتأخر (3م – 11م)</label><select id="lateDay"><option value="">— لا يوجد —</option></select></div>
-      <div class="field"><label>اليوم المتأخر: من</label><input id="lateFrom" type="time" value="15:00"></div>
-      <div class="field"><label>اليوم المتأخر: إلى</label><input id="lateTo" type="time" value="23:00"></div>
+      <div class="field"><label>اليوم المتأخر: من</label><input id="lateFrom" class="time-txt" type="text" inputmode="numeric" placeholder="15:00" maxlength="5" value="15:00"></div>
+      <div class="field"><label>اليوم المتأخر: إلى</label><input id="lateTo" class="time-txt" type="text" inputmode="numeric" placeholder="23:00" maxlength="5" value="23:00"></div>
     </div>
     <div id="weekGrid"></div>
     <p class="note" id="weekSummary"></p>
