@@ -257,3 +257,12 @@ footer{text-align:center;color:var(--ink3);font-size:.78rem;margin:22px 0 8px}
 /* v10: رسالة تأكيد قصيرة */
 .toast{position:fixed;bottom:calc(104px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(16px);background:var(--card2);color:var(--ink);border:1px solid rgba(74,222,128,.5);padding:11px 18px;border-radius:99px;font-weight:700;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:var(--shadow);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* v11: حالة البطاقة الرئيسية وبطاقة حالة الدورة */
+.sum-status{font-size:.82rem;font-weight:700;margin-top:5px;line-height:1.5}
+.sum-btn{margin-top:10px;background:#ecfdf5;color:#065f46;border:none;font-weight:800}
+.sum-btn:active{transform:scale(.98)}
+.cycle-line{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.cycle-line:last-of-type{border-bottom:none}
+.cycle-text{flex:1;font-size:.9rem;font-weight:600;line-height:1.6;color:var(--ink)}
+.cycle-line .btn{flex-shrink:0}

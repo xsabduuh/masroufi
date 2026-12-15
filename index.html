@@ -69,7 +69,9 @@
     <div class="sum-card main" onclick="App.go('summary')" style="cursor:pointer">
       <div class="sum-label">المتبقي لك</div>
       <div class="sum-value" id="sumLeft">0 درهم</div>
+      <div class="sum-status" id="sumStatus"></div>
       <div class="sum-sub" id="sumLeftSub">—</div>
+      <button class="btn small sum-btn" id="sumGotBtn" onclick="event.stopPropagation();App.toggleSalaryGot()" style="display:none">استلمت الراتب ✓</button>
       <div class="sum-hint">اضغط لعرض الحساب الكامل ←</div>
     </div>
     <div class="sum-card">
@@ -114,7 +116,7 @@
     <button class="btn ghost" onclick="App.resetAll()"><svg class="ic"><use href="#i-trash"/></svg> مسح كل شيء والبدء من صفر</button>
     <span>يُحفظ كل شيء تلقائياً على جهازك.</span>
   </div>
-  <footer>مصروفي v10.1 — يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
+  <footer>مصروفي v11 — يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
   </div>
 
   <div class="tab-page" id="page-plan">
@@ -154,12 +156,31 @@
     <p class="sec-sub">ضع خطتك مرة واحدة هنا، ثم اتبعها كل شهر. زر «شهر جديد» يعيد المتابعة من صفر دون أن يمسح الخطة.</p>
     <div id="planBody"></div>
     <div style="margin-top:16px"><button class="btn" onclick="App.newMonth()">شهر جديد — إعادة المتابعة من صفر</button></div>
-    <p class="note">شهر جديد يعيد: المصاريف الشهرية تصبح غير مدفوعة، مصاريف «مرة واحدة» تُحذف، دخل inDrive يُمسح، واستلام الراتب يُلغى. الديون والاحتياطي والخطة تبقى كما هي.</p>
+    <p class="note">شهر جديد يعيد: المصاريف الشهرية تصبح غير مدفوعة، مصاريف «مرة واحدة» تُحذف، دخل inDrive يُمسح. الديون والاحتياطي والخطة تبقى كما هي، واستلام الراتب والتسبيق يُتتبَّعان بتاريخهما فتنتقل الدورة تلقائياً عند حلول يوم الراتب.</p>
   </section>
   <div style="margin:2px 0 14px"><button class="btn ghost" onclick="App.go('summary')" style="width:100%;justify-content:center">الحساب النهائي — كيف أمرّر شهري؟</button></div>
   </div>
 
   <div class="tab-page" id="page-income">
+  <!-- حالة الدورة -->
+  <section class="card">
+    <div class="sec-head"><h2>حالة دورتك</h2>
+      <span class="ico" style="color:#34d399"><svg class="ic"><use href="#i-calendar"/></svg></span>
+    </div>
+    <p class="sec-sub" id="cycleRange">—</p>
+    <div class="cycle-line">
+      <div class="cycle-text" id="cycleSalStatus">—</div>
+      <button class="btn small" id="salaryGotBtn" onclick="App.toggleSalaryGot()">استلمت الراتب</button>
+    </div>
+    <div class="cycle-line">
+      <div class="cycle-text" id="cycleAvStatus">—</div>
+      <button class="btn small ghost" id="avanceGotBtn" onclick="App.toggleAvanceGot()">أخذت التسبيق</button>
+    </div>
+    <div class="bar" style="margin-top:12px"><i id="cycleBar" style="width:0%"></i></div>
+    <div class="kv"><span>تقدّم الدورة</span><b id="cycleDaysText">—</b></div>
+    <div class="how" id="dailyMath" style="margin-top:12px">—</div>
+  </section>
+
   <!-- 01 Income -->
   <section class="card">
     <div class="sec-head"><h2>الدخل الشهري</h2>
@@ -175,12 +196,15 @@
       <div class="field"><label>يوم التسبيق (1-31)</label><input id="avanceDay" type="number" min="1" max="31" inputmode="decimal" placeholder="15"></div>
     </div>
     <div class="field"><label>خصومات الشهر (أيام غياب أو غيرها — درهم)</label><input id="deductions" type="number" min="0" inputmode="decimal" placeholder="0"></div>
-    <div class="kv"><span>راتبك الصافي عند الاستلام</span><b id="netPay">0 درهم</b></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-      <button class="btn ghost" id="salaryGotBtn" onclick="App.toggleSalaryGot()">لم أستلم الراتب بعد</button>
-      <button class="btn ghost" id="avanceGotBtn" onclick="App.toggleAvanceGot()">لم آخذ التسبيق بعد</button>
+    <div style="margin-top:14px">
+      <div class="kv"><span>الراتب الشهري</span><b id="ledSalary">0 درهم</b></div>
+      <div class="kv"><span>− الخصومات</span><b class="neg" id="ledDed">− 0 درهم</b></div>
+      <div class="kv"><span>= الصافي الشهري</span><b id="ledNet">0 درهم</b></div>
+      <div class="kv"><span>دفعة يوم الراتب <small id="ledNetPayNote">(التسبيق لم يُؤخذ بعد)</small></span><b id="netPay">0 درهم</b></div>
+      <div class="kv"><span>+ دخل inDrive</span><b id="ledIndrive">0 درهم</b></div>
+      <div class="kv total"><span>الدخل الكلي</span><b id="ledTotal">0 درهم</b></div>
     </div>
-    <div class="how"><b>كيف يُحسب مصروفك اليومي؟</b><br>مصروفك اليومي = المتبقي بعد كل شيء ÷ الأيام حتى الراتب. التسبيق <b>ليس دخلاً إضافياً ولا مصروفاً</b> — هو جزء من راتبك تستلمه مبكراً، لذلك لا يغيّر مصروفك اليومي، بل يغيّر متى يصل المال إلى يدك. الخصومات تُنقص من دخلك قبل كل حساب. وفرّق بين رقمين: <b>«المتاح الآن»</b> = ما استلمته فعلاً − ما دفعته فعلاً، أما <b>«المتبقي لك»</b> فهو تقدير الشهر كاملاً بعد كل الالتزامات.</div>
+    <div class="how"><b>كيف يُحسب مصروفك اليومي؟</b><br>مصروفك اليومي = المتبقي بعد كل شيء ÷ أيام الدورة المتبقية (من اليوم حتى الراتب التالي). التسبيق <b>ليس دخلاً إضافياً ولا مصروفاً</b> — هو جزء من راتبك تستلمه مبكراً، لذلك لا يغيّر مصروفك اليومي، بل يغيّر متى يصل المال إلى يدك. الخصومات تُنقص من دخلك قبل كل حساب. وفرّق بين رقمين: <b>«المتاح الآن»</b> = ما استلمته فعلاً في هذه الدورة − ما دفعته فعلاً، أما <b>«المتبقي لك»</b> فهو تقدير الدورة كاملة بعد كل الالتزامات.</div>
   </section>
 
   <!-- 02 inDrive -->

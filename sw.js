@@ -1,5 +1,5 @@
 // مصروفي — Service Worker: يعمل دون إنترنت بعد أول تحميل، والتحديثات تصل فوراً
-var CACHE = "masroufi-v10.1";
+var CACHE = "masroufi-v11";
 var FILES = [
   "./",
   "index.html",

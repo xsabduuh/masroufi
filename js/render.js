@@ -27,13 +27,17 @@ function weekDates(){ var now=new Date(); var off=(now.getDay()+6)%7; var mon=ne
 
 function render(){
   var salary=+S.salary||0, av=+S.avance||0, ded=+S.deductions||0;
+  var ci=cycleInfo();
   var dl=daysLeft();
+  // استلام الدورة الحالية (يُتتبَّع بالتاريخ، فلا يبقى تأكيد دورة سابقة سارياً في دورة جديدة)
+  var salRecv=ci?ci.received:!!S.salaryGot;
+  var avRecv=ci?ci.avanceReceived:!!S.avanceGot;
   var indTotal=sum(S.indrive,function(x){ return +x.amount||0; });
   // الدخل الشهري الصافي = الراتب بعد الخصومات + inDrive (التسبيق جزء من الراتب، ليس دخلاً إضافياً)
   var incomeNet=Math.max(0,salary-ded);
   var totalIncome=incomeNet+indTotal;
-  // ما يُستلم يوم الراتب = الراتب − الخصومات − التسبيق (إن أُخذ)
-  var netPay=Math.max(0,salary-ded-(S.avanceGot?av:0));
+  // ما يُستلم يوم الراتب = الراتب − الخصومات − التسبيق (إن أُخذ في هذه الدورة)
+  var netPay=Math.max(0,salary-ded-(avRecv?av:0));
   var allNeeds=sum(S.needs,function(n){ return +n.amount||0; });
   var paidNeeds=sum(S.needs.filter(function(n){ return n.paid; }),function(n){ return +n.amount||0; });
   var needsEss=sum(S.needs.filter(function(n){ return !n.paid&&n.kind==="ضروري"; }),function(n){ return +n.amount||0; });
@@ -47,9 +51,10 @@ function render(){
   var resMonthly=+S.resMonthly||0, resTarget=+S.resTarget||0, resSaved=+S.resSaved||0;
   // التقدير الشهري: كل الالتزامات تُخصم سواء دُفعت أم لا — دفع مصروف لا يزيد المتبقي
   var left=totalIncome-allNeeds-debtsMonthly-parents-resMonthly;
-  var daily=(dl&&dl>0)?Math.max(0,left/dl):null;
-  // المتاح فعلياً الآن: ما استلمته فعلاً − ما دفعته فعلاً
-  var received=(S.salaryGot?netPay:0)+(S.avanceGot?av:0)+indTotal;
+  // المصروف اليومي يقسم على أيام الدورة المتبقية (حتى الراتب التالي)، فيبقى معرّفاً حتى في يوم الراتب نفسه
+  var daily=(ci&&ci.cycleDays>0)?Math.max(0,left/ci.cycleDays):null;
+  // المتاح فعلياً الآن: ما استلمته فعلاً في هذه الدورة − ما دفعته فعلاً
+  var received=(salRecv?netPay:0)+(avRecv?av:0)+indTotal;
   var availNow=received-paidNeeds-debtPaid;
   // دفعات الأقساط هذا الشهر (مفتاح الشهر الحالي YYYY-MM)
   var nowD=new Date();
@@ -67,7 +72,7 @@ function render(){
   $("resMonthly").value=S.resMonthly===""?"":S.resMonthly;
   var rsn=$("resSavedNow"); if(rsn) rsn.textContent=dh(resSaved);
   var ag=$("avanceGotBtn");
-  if(ag){ ag.textContent=S.avanceGot?"✓ أخذت التسبيق هذا الشهر":"لم آخذ التسبيق بعد"; ag.classList.toggle("got",!!S.avanceGot); }
+  if(ag){ ag.textContent=avRecv?"✓ أخذت التسبيق (اضغط للإلغاء)":"أخذت التسبيق"; ag.classList.toggle("got",!!avRecv); }
   $("sleepFrom").value=S.sleepFrom||"";
   $("sleepTo").value=S.sleepTo||"";
   $("workFrom").value=S.workFrom||"";
@@ -79,11 +84,50 @@ function render(){
   ld.value=S.lateDay||"";
   $("netPay").textContent=dh(netPay);
   var sg=$("salaryGotBtn");
-  if(sg){ sg.textContent=S.salaryGot?"✓ استلمت الراتب هذا الشهر":"لم أستلم الراتب بعد"; sg.classList.toggle("got",!!S.salaryGot); }
+  if(sg){ sg.textContent=salRecv?"✓ استلمت الراتب (اضغط للإلغاء)":"استلمت الراتب"; sg.classList.toggle("got",!!salRecv); }
   $("daysLeft").textContent=dl==null?"—":dl+" يوم";
-  $("heroSub").textContent=dl==null?"أدخل راتبك ويوم استلامه في الأسفل":"حتى يوم استلام الراتب — "+dl+" يوم متبقية";
-  if(av>0) $("heroSub").textContent+=" · تسبيق "+dh(av)+" يوم "+(S.avanceDay||"—")+(S.avanceGot?" (أخذته)":" (لم تأخذه بعد)")+" — راتبك الصافي عند الاستلام "+dh(netPay);
+  if(!ci) $("heroSub").textContent="أدخل راتبك ويوم استلامه في الأسفل";
+  else if(salRecv) $("heroSub").textContent="حتى الراتب التالي — "+ci.cycleDays+" يوماً";
+  else if(ci.daysSinceStart===0) $("heroSub").textContent="اليوم يوم الراتب — أكّد الاستلام بعد وصوله";
+  else $("heroSub").textContent="فات موعد الراتب منذ "+ci.daysSinceStart+(ci.daysSinceStart===1?" يوم":" أيام")+" — أكّد الاستلام إن وصلك";
+  if(av>0) $("heroSub").textContent+=" · تسبيق "+dh(av)+" يوم "+(S.avanceDay||"—")+(avRecv?" (أخذته)":" (لم تأخذه بعد)")+" — راتبك الصافي عند الاستلام "+dh(netPay);
   var ah=$("availHero"); if(ah){ ah.textContent=dh(availNow); ah.style.color=availNow<0?"var(--red)":"var(--sky2)"; }
+
+  // ---- صفحة الدخل: بطاقة حالة الدورة + سجل الدخل الحي ----
+  var css_=$("cycleSalStatus");
+  if(css_){
+    if(!ci) css_.textContent="حدّد يوم استلام الراتب أولاً ليبدأ تتبّع الدورة.";
+    else if(salRecv) css_.textContent="استلمت راتب هذه الدورة ✓"+(S.salaryGotDate?" في "+fmtShortDate(S.salaryGotDate):"")+" · الراتب التالي: "+fmtShortDate(isoLocal(ci.next))+" (بعد "+ci.cycleDays+" يوماً)";
+    else if(ci.daysSinceStart===0) css_.textContent="الراتب مستحق اليوم ("+fmtShortDate(isoLocal(ci.start))+") — أكّد الاستلام بعد وصوله.";
+    else css_.textContent="فات موعد الراتب منذ "+ci.daysSinceStart+(ci.daysSinceStart===1?" يوم":" أيام")+" ("+fmtShortDate(isoLocal(ci.start))+") — أكّد الاستلام إن وصلك.";
+  }
+  var cas=$("cycleAvStatus");
+  if(cas){
+    if(av<=0) cas.textContent="لا تسبيق محدد — أضفه في الأسفل إن كنت تأخذه وسط الشهر.";
+    else if(avRecv) cas.textContent="أخذت التسبيق ✓ — سيُخصم من دفعة يوم الراتب، فتصلك "+dh(netPay)+".";
+    else{
+      var avdC=ci?avanceDateInCycle(ci):null;
+      if(avdC){
+        var stC=new Date(); stC.setHours(0,0,0,0);
+        var dtaC=Math.round((avdC.getTime()-stC.getTime())/86400000);
+        cas.textContent=dtaC>0?"موعد التسبيق: "+fmtShortDate(isoLocal(avdC))+" (بعد "+dtaC+" يوماً) — جزء من راتبك، لا دخل إضافي."
+          :(dtaC===0?"اليوم موعد التسبيق — خذه إن احتجته، وسيُخصم من دفعة الراتب.":"موعد التسبيق فات ("+fmtShortDate(isoLocal(avdC))+") — يمكنك أخذه الآن إن احتجته.");
+      }else cas.textContent="حدّد يوم التسبيق ليظهر موعده هنا.";
+    }
+  }
+  var crg=$("cycleRange");
+  if(crg) crg.textContent=ci?("الدورة الحالية: "+fmtShortDate(isoLocal(ci.start))+" ← "+fmtShortDate(isoLocal(ci.next))):"لا دورة بعد — حدّد يوم استلام الراتب.";
+  var cb=$("cycleBar"); if(cb) cb.style.width=(ci&&ci.cycleLength>0?Math.min(100,Math.round(ci.daysSinceStart/ci.cycleLength*100)):0)+"%";
+  var cdt=$("cycleDaysText");
+  if(cdt) cdt.textContent=ci?("انقضى "+ci.daysSinceStart+" من "+ci.cycleLength+" يوماً · المتبقي "+ci.cycleDays+" يوماً"):"—";
+  var dm=$("dailyMath");
+  if(dm) dm.textContent=(ci&&daily!=null)?("مصروفك اليومي = المتبقي لك "+dh(left)+" ÷ "+ci.cycleDays+" يوماً = "+num(daily)+" درهم/يوم"):"حدّد الراتب ويوم استلامه ليُحسب مصروفك اليومي.";
+  var ls=$("ledSalary"); if(ls) ls.textContent=dh(salary);
+  var ld2=$("ledDed"); if(ld2) ld2.textContent="− "+dh(ded);
+  var ln=$("ledNet"); if(ln) ln.textContent=dh(incomeNet);
+  var lnp=$("ledNetPayNote"); if(lnp) lnp.textContent=avRecv?"(بعد خصم التسبيق)":"(التسبيق لم يُؤخذ بعد)";
+  var li=$("ledIndrive"); if(li) li.textContent=dh(indTotal);
+  var lt=$("ledTotal"); if(lt) lt.textContent=dh(totalIncome);
 
   // hero + stats + bottom bar
   $("daily").textContent=daily==null?"—":num(daily);
@@ -98,8 +142,34 @@ function render(){
   var todaySpend=sum(S.needs.filter(function(n){ return n.paid&&n.paidDate===todayStr; }),function(n){ return +n.amount||0; })
     +sum(S.debtsOut,function(d){ return sum((d.payments||[]).filter(function(p){ return p.date===todayStr; }),function(p){ return +p.amount||0; }); })
     +sum((S.resMoves||[]).filter(function(m){ return m.type==="out"&&m.date===todayStr; }),function(m){ return +m.amount||0; });
-  var sl=$("sumLeft"); if(sl){ sl.textContent=dh(left); sl.style.color=left<0?"var(--red)":"var(--sky2)"; }
-  var sls=$("sumLeftSub"); if(sls) sls.textContent="مصروفك اليومي: "+(daily==null?"—":num(daily)+" درهم")+" · الأيام حتى الراتب: "+(dl==null?"—":dl);
+  // بطاقة «المتبقي لك»: قبل الاستلام تُظهر واقعك النقدي (المتاح الآن)، وبعد الاستلام تقدير الدورة
+  var sl=$("sumLeft"), sst=$("sumStatus"), sls=$("sumLeftSub"), sgb=$("sumGotBtn");
+  if(sl&&sst&&sls){
+    if(salary>0&&!salRecv){
+      // الراتب لم يُستلم بعد: الرقم الكبير هو المتاح فعلياً — سالب بالأحمر إن صرفت قبل الاستلام
+      sl.textContent=dh(availNow);
+      sl.style.color=availNow<0?"#fca5a5":"var(--sky2)";
+      sst.textContent=!ci?"لم تستلم الراتب بعد — حدّد يوم استلامه في تبويب الدخل."
+        :(ci.daysSinceStart===0?"لم تستلم الراتب بعد — مستحق اليوم.":"لم تستلم الراتب بعد — فات موعده منذ "+ci.daysSinceStart+(ci.daysSinceStart===1?" يوم":" أيام")+".");
+      sst.style.color="#fde68a";
+      sls.textContent="بعد الاستلام سيتبقى لك: "+dh(left)+" · مصروفك اليومي: "+(daily==null?"—":num(daily)+" درهم");
+      if(sgb) sgb.style.display="";
+    }else if(salary>0&&salRecv){
+      sl.textContent=dh(left);
+      sl.style.color=left<0?"#fca5a5":"var(--sky2)";
+      sst.textContent="استلمت الراتب ✓"+(S.salaryGotDate?" في "+fmtShortDate(S.salaryGotDate):"")+" · المتاح الآن: "+dh(availNow);
+      sst.style.color=availNow<0?"#fca5a5":"#d1fae5";
+      sls.textContent="مصروفك اليومي: "+(daily==null?"—":num(daily)+" درهم")+" · الأيام حتى الراتب: "+(dl==null?"—":dl);
+      if(sgb) sgb.style.display="none";
+    }else{
+      sl.textContent=dh(availNow);
+      sl.style.color=availNow<0?"#fca5a5":"var(--sky2)";
+      sst.textContent="أدخل راتبك في تبويب الدخل لتبدأ.";
+      sst.style.color="#d1fae5";
+      sls.textContent="مصروفك اليومي: "+(daily==null?"—":num(daily)+" درهم");
+      if(sgb) sgb.style.display="none";
+    }
+  }
   var st=$("sumToday"); if(st) st.textContent=dh(todaySpend);
   var sts=$("sumTodaySub"); if(sts) sts.textContent="مصروفك اليومي المخطط: "+(daily==null?"—":num(daily)+" درهم");
   var sn=$("sumNext"), sns=$("sumNextSub");
@@ -110,18 +180,16 @@ function render(){
       var rem=Math.max(0,(+d.total||0)-(+d.paid||0));
       if(d.dueDay&&rem>0) cands.push({label:"قسط "+d.name,amount:(+d.monthly||0)>0?Math.min(+d.monthly,rem):rem,date:nextDateForDay(+d.dueDay),kind:"pay"});
     });
-    if(S.payday){
-      var pdt=nextDateForDay(+S.payday);
-      if(S.salaryGot&&pdt.getTime()===startToday.getTime()){ var nm=pdt.getMonth()+1, ny=pdt.getFullYear(); if(nm>11){nm=0;ny++;} pdt=new Date(ny,nm,Math.min(+S.payday,new Date(ny,nm+1,0).getDate())); }
-      cands.push({label:"راتبك",amount:netPay,date:pdt,kind:"get"});
+    if(ci){
+      cands.push({label:"راتبك",amount:netPay,date:salRecv?ci.next:ci.start,kind:"get"});
+      if(av>0&&!avRecv&&S.avanceDay){ var avd=avanceDateInCycle(ci); if(avd) cands.push({label:"التسبيق",amount:av,date:avd,kind:"get"}); }
     }
-    if(av>0&&!S.avanceGot&&S.avanceDay) cands.push({label:"التسبيق",amount:av,date:nextDateForDay(+S.avanceDay),kind:"get"});
     cands.sort(function(a,b){ if(a.date.getTime()!==b.date.getTime()) return a.date-b.date; return a.kind==="pay"?-1:1; });
     var nc=cands[0];
     if(nc){
       var daysN=Math.round((nc.date.getTime()-startToday.getTime())/86400000);
       sn.textContent=nc.label+" "+dh(nc.amount);
-      sns.textContent=fmtShortDate(isoLocal(nc.date))+" · "+(daysN===0?"اليوم":daysN===1?"غداً":"بعد "+daysN+" أيام")+(nc.kind==="get"?" · يُستلم":" · يُدفع");
+      sns.textContent=fmtShortDate(isoLocal(nc.date))+" · "+(daysN<0?"مستحق الآن":daysN===0?"اليوم":daysN===1?"غداً":"بعد "+daysN+" أيام")+(nc.kind==="get"?" · يُستلم":" · يُدفع");
     }else{
       sn.textContent="لا التزامات قادمة";
       sns.textContent="حدّد يوم راتبك ومواعيد ديونك لتظهر هنا.";
@@ -325,18 +393,21 @@ function render(){
     var todayN=new Date();
     if(left<0) alerts.push({c:"bad",t:"تجاوزت ميزانيتك الشهرية بـ "+dh(-left)+" — أجّل شيئاً ثانوياً قبل أي شيء آخر."});
     if(availNow<0) alerts.push({c:"bad",t:"المتاح الآن سالب ("+dh(availNow)+") — دفعت أكثر مما استلمت هذا الشهر حتى الآن."});
-    if(S.payday){
-      var pd=+S.payday;
-      if(todayN.getDate()===pd&&!S.salaryGot) alerts.push({c:"ok",t:"اليوم يوم الراتب — علّم «استلمت الراتب» في تبويب الدخل بعد استلامه."});
-      else if(todayN.getDate()<pd&&pd-todayN.getDate()<=2&&!S.salaryGot) alerts.push({c:"warn",t:"الراتب بعد "+(pd-todayN.getDate())+(pd-todayN.getDate()===1?" يوم":" أيام")+" — جهّز التزاماتك."});
-      else if(todayN.getDate()>pd&&!S.salaryGot) alerts.push({c:"warn",t:"فات يوم الراتب ("+pd+") ولم تؤكد الاستلام بعد — هل استلمته؟"});
+    if(ci){
+      if(!salRecv){
+        if(ci.daysSinceStart===0) alerts.push({c:"ok",t:"اليوم يوم الراتب — أكّد «استلمت الراتب» بعد وصوله."});
+        else alerts.push({c:"warn",t:"فات موعد الراتب منذ "+ci.daysSinceStart+(ci.daysSinceStart===1?" يوم":" أيام")+" ولم تؤكد الاستلام — هل وصلك؟"});
+      }else if(ci.cycleDays<=2) alerts.push({c:"warn",t:"الراتب التالي بعد "+ci.cycleDays+(ci.cycleDays===1?" يوم":" أيام")+" — جهّز التزاماتك."});
     }
-    if(av>0&&!S.avanceGot&&S.avanceDay){
-      var ad=+S.avanceDay;
-      if(todayN.getDate()<ad){
-        var dta=ad-todayN.getDate();
-        if(daily>0&&availNow<daily*dta) alerts.push({c:"warn",t:"المتاح الآن ("+dh(availNow)+") لا يكفي حتى يوم التسبيق (بعد "+dta+(dta===1?" يوم":" أيام")+") بمصروفك اليومي "+num(daily)+" درهم."});
-        else if(dta<=2) alerts.push({c:"warn",t:"التسبيق ("+dh(av)+") بعد "+dta+(dta===1?" يوم":" أيام")+" — هل ستأخذه؟"});
+    if(av>0&&ci&&!avRecv&&S.avanceDay){
+      var avdA=avanceDateInCycle(ci);
+      if(avdA){
+        var startT=new Date(); startT.setHours(0,0,0,0);
+        var dta=Math.round((avdA.getTime()-startT.getTime())/86400000);
+        if(dta>0){
+          if(daily>0&&availNow<daily*dta) alerts.push({c:"warn",t:"المتاح الآن ("+dh(availNow)+") لا يكفي حتى يوم التسبيق (بعد "+dta+(dta===1?" يوم":" أيام")+") بمصروفك اليومي "+num(daily)+" درهم."});
+          else if(dta<=2) alerts.push({c:"warn",t:"التسبيق ("+dh(av)+") بعد "+dta+(dta===1?" يوم":" أيام")+" — هل ستأخذه؟"});
+        }
       }
     }
     // تنبيهات مواعيد استحقاق الديون (لكل دين يومه الخاص)

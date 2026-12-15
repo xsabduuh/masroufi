@@ -20,7 +20,7 @@ try{
   if(saved){
     Object.keys(saved).forEach(function(k){
       if(k==="days"&&saved.days){ Object.keys(saved.days).forEach(function(d){ if(S.days[d]) Object.assign(S.days[d],saved.days[d]); }); }
-      else if(saved[k]&&typeof saved[k]==="object"&&!Array.isArray(saved[k])){ Object.assign(S[k],saved[k]); }
+      else if(saved[k]&&typeof saved[k]==="object"&&!Array.isArray(saved[k])&&S[k]&&typeof S[k]==="object"){ Object.assign(S[k],saved[k]); }
       else { S[k]=saved[k]; }
     });
   }
@@ -35,19 +35,45 @@ function isoLocal(d){ var p=function(n){ return String(n).padStart(2,"0"); }; re
 function todayISO(){ return isoLocal(new Date()); }
 // قراءة مبلغ يقبل الأرقام الهندية/المشرقية والفاصلة العربية (11,75 أو ١١٫٧٥ ← 11.75)
 function parseNum(v){ var s=String(v==null?"":v).replace(/[٠-٩]/g,function(c){ return "٠١٢٣٤٥٦٧٨٩".indexOf(c); }).replace(/[۰-۹]/g,function(c){ return "۰۱۲۳۴۵۶۷۸۹".indexOf(c); }).replace(/[،٫,]/g,".").replace(/[^\d.\-]/g,""); var n=parseFloat(s); return isNaN(n)?0:n; }
-function daysLeft(){
+function paydayTarget(yy,mm){
+  var dim=new Date(yy,mm+1,0).getDate();
+  return new Date(yy,mm,Math.min(+S.payday,dim));
+}
+// دورة الراتب: من يوم راتب إلى اليوم الذي يليه. الاستلام يُتتبَّع بتاريخه، فتنتقل الدورة تلقائياً.
+function cycleInfo(){
   if(!S.payday) return null;
   var now=new Date(); now.setHours(0,0,0,0);
   var y=now.getFullYear(), m=now.getMonth();
-  function targetFor(yy,mm){
-    var dim=new Date(yy,mm+1,0).getDate();
-    return new Date(yy,mm,Math.min(+S.payday,dim));
+  var thisM=paydayTarget(y,m);
+  var start, next;
+  if(thisM.getTime()<=now.getTime()){ start=thisM; next=paydayTarget(y,m+1); }
+  else { start=paydayTarget(y,m-1); next=thisM; }
+  var startISO=isoLocal(start);
+  var received=!!(S.salaryGot&&(!S.salaryGotDate||S.salaryGotDate>=startISO));
+  var avanceReceived=!!(S.avanceGot&&(!S.avanceGotDate||S.avanceGotDate>=startISO));
+  return {
+    start:start, next:next, startISO:startISO,
+    cycleDays:Math.round((next-now)/86400000),
+    daysSinceStart:Math.round((now-start)/86400000),
+    cycleLength:Math.round((next-start)/86400000),
+    received:received, avanceReceived:avanceReceived
+  };
+}
+// الأيام حتى وصول الراتب: 0 إذا كان مستحقاً الآن ولم يُؤكَّد استلامه
+function daysLeft(){
+  var ci=cycleInfo();
+  if(!ci) return null;
+  return ci.received?ci.cycleDays:0;
+}
+// موعد التسبيق داخل الدورة الحالية
+function avanceDateInCycle(ci){
+  if(!ci||!S.avanceDay) return null;
+  var dim=new Date(ci.start.getFullYear(),ci.start.getMonth()+1,0).getDate();
+  var cand=new Date(ci.start.getFullYear(),ci.start.getMonth(),Math.min(+S.avanceDay,dim));
+  if(cand.getTime()<ci.start.getTime()){
+    var dim2=new Date(ci.next.getFullYear(),ci.next.getMonth()+1,0).getDate();
+    cand=new Date(ci.next.getFullYear(),ci.next.getMonth(),Math.min(+S.avanceDay,dim2));
   }
-  var target=targetFor(y,m);
-  if(target.getTime()<=now.getTime()){
-    if(!S.salaryGot) return 0; // حلّ يوم الراتب ولم يُستلم بعد — 0 يوم، لا قفز للشهر التالي
-    target=targetFor(y,m+1);
-  }
-  return Math.round((target-now)/86400000);
+  return cand;
 }
 function sum(a,f){ return a.reduce(function(t,x){ return t+(f(x)||0); },0); }
