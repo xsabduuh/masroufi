@@ -1,7 +1,7 @@
 var App={
   addIndrive:function(){
     var amt=parseNum($("indAmount").value);
-    if(!amt){ alert("اكتب مبلغ دخل inDrive."); return; }
+    if(!amt||amt<=0){ alert("اكتب مبلغاً أكبر من صفر."); return; }
     var today=todayISO();
     S.indrive.push({amount:amt,label:$("indLabel").value.trim(),date:today,ts:Date.now()});
     $("indAmount").value=""; $("indLabel").value=""; render();
@@ -9,7 +9,7 @@ var App={
   delIndrive:function(i){ if(confirm("حذف هذا الدخل؟")){ S.indrive.splice(i,1); render(); } },
   addNeed:function(){
     var name=$("needName").value.trim(), amt=parseNum($("needAmt").value);
-    if(!name||!amt){ alert("اكتب اسم المصروف ومبلغه."); return; }
+    if(!name||!amt||amt<=0){ alert("اكتب اسم المصروف ومبلغاً أكبر من صفر."); return; }
     S.needs.push({name:name,amount:amt,kind:$("needKind").value,paid:false,rec:$("needRec").value==="once"?false:true,note:$("needNote").value.trim()});
     $("needName").value=""; $("needAmt").value=""; $("needNote").value=""; render();
   },
@@ -60,7 +60,7 @@ var App={
   toggleSalaryGot:function(){ var ci=cycleInfo(); if(ci&&ci.received){ S.salaryGot=false; S.salaryGotDate=""; S.salaryGotTs=0; render(); toast("تم التراجع عن الاستلام"); } else { S.salaryGot=true; S.salaryGotDate=todayISO(); S.salaryGotTs=Date.now(); render(); toast("استلمت الراتب ✓"); } },
   newMonth:function(){
     var once=S.needs.filter(function(n){ return n.rec===false; }).length;
-    if(!confirm("بدء شهر جديد؟\n• المصاريف الشهرية تصبح غير مدفوعة\n• مصاريف «مرة واحدة» ("+once+") تُحذف\n• دخل inDrive يُمسح\nالديون والاحتياطي والخطة تبقى كما هي، واستلام الراتب والتسبيق يُتتبَّعان بتاريخهما فتنتقل الدورة تلقائياً.")) return;
+    if(!confirm("شهر جديد؟\n• الشهرية تصبح غير مدفوعة\n• «مرة واحدة» ("+once+") تُحذف\n• inDrive يُمسح\nالخطة والديون والاحتياطي تبقى.")) return;
     S.needs=S.needs.filter(function(n){ return n.rec!==false; });
     S.needs.forEach(function(n){ n.paid=false; n.paidDate=null; n.paidTs=0; });
     S.indrive=[]; render();
@@ -70,15 +70,15 @@ var App={
   quickNeed:function(name){ $("needName").value=name; $("needAmt").focus(); },
   addDebtOut:function(){
     var name=$("debtName").value.trim(), total=parseNum($("debtTotal").value), monthly=parseNum($("debtMonthly").value);
-    if(!name||!total){ alert("اكتب لمن الدين ومجموعه."); return; }
+    if(!name||!total||total<=0){ alert("اكتب لمن الدين ومجموعاً أكبر من صفر."); return; }
     var due=parseNum($("debtDue").value);
-    S.debtsOut.push({name:name,total:total,paid:0,monthly:monthly||0,dueDay:(due>=1&&due<=31)?due:null,payments:[]});
+    S.debtsOut.push({name:name,total:total,paid:0,monthly:Math.max(0,monthly||0),dueDay:(due>=1&&due<=31)?due:null,payments:[]});
     $("debtName").value=""; $("debtTotal").value=""; $("debtMonthly").value=""; $("debtDue").value=""; render();
   },
   delDebtOut:function(i){ if(confirm("حذف هذا الدين؟")){ S.debtsOut.splice(i,1); render(); } },
   addDebtIn:function(){
     var name=$("dinName").value.trim(), amt=parseNum($("dinAmt").value);
-    if(!name||!amt){ alert("اكتب من المدين والمبلغ."); return; }
+    if(!name||!amt||amt<=0){ alert("اكتب من المدين ومبلغاً أكبر من صفر."); return; }
     S.debtsIn.push({name:name,amount:amt,date:$("dinDate").value.trim()});
     $("dinName").value=""; $("dinAmt").value=""; $("dinDate").value=""; render();
   },

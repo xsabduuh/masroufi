@@ -156,7 +156,7 @@ function render(){
         :(ci.daysSinceStart===0?"الراتب مستحق اليوم":"الراتب متأخر "+ci.daysSinceStart+(ci.daysSinceStart===1?" يوم":" أيام"));
       sst.style.color="#7a4d00";
       sls.textContent="بعد الاستلام: "+dh(left)+" · اليومي: "+(daily==null?"—":num(daily)+" درهم");
-      if(sgb){ sgb.style.display=""; sgb.textContent="استلمت الراتب ✓"; }
+      if(sgb){ sgb.style.display=""; sgb.textContent="استلمت الراتب"; }
     }else if(salary>0&&salRecv){
       sl.textContent=dh(left);
       sl.style.color=left<0?"#b3261e":"#2a1f08";
