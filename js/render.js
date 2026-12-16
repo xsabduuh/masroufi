@@ -436,9 +436,9 @@ function render(){
     if(availNow<0) alerts.push({c:"bad",t:"المتاح الآن سالب ("+dh(availNow)+") — دفعت أكثر مما استلمت."});
     if(ci){
       if(!salRecv){
-        if(ci.daysSinceStart===0) alerts.push({c:"ok",t:"اليوم يوم الراتب — أكّد الاستلام."});
-        else alerts.push({c:"warn",t:"الراتب متأخر "+ci.daysSinceStart+(ci.daysSinceStart===1?" يوم":" أيام")+" — هل وصلك؟"});
-      }else if(ci.cycleDays<=2) alerts.push({c:"warn",t:"الراتب التالي بعد "+ci.cycleDays+(ci.cycleDays===1?" يوم":" أيام")+"."});
+        if(ci.daysSinceStart===0) alerts.push({c:"ok",t:"هل وصلك الراتب اليوم؟"});
+        else alerts.push({c:"warn",t:"هل وصلك الراتب؟"});
+      }else if(ci.cycleDays<=2) alerts.push({c:"warn",t:"راتبك التالي قريب."});
     }
     if(av>0&&ci&&!avRecv&&S.avanceDay){
       var avdA=avanceDateInCycle(ci);
