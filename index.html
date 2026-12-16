@@ -125,7 +125,7 @@
   <div class="group">
     <div class="group-head">متابعة اليوم</div>
     <section class="card">
-      <p class="sec-sub">ما عليك اليوم من خطتك — اضغط لتعليم ما أنجزته.</p>
+      <p class="sec-sub">اضغط على ما أنجزته.</p>
       <div id="todayFollow"></div>
     </section>
   </div>
@@ -134,7 +134,7 @@
     <button class="btn plain danger" onclick="App.resetAll()">مسح كل شيء والبدء من صفر</button>
     <span>يُحفظ كل شيء تلقائياً على جهازك.</span>
   </div>
-  <footer>مصروفي v13.2.2 — يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
+  <footer>مصروفي v13.3 — يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
   </div>
 
   <div class="tab-page" id="page-plan">
@@ -157,7 +157,6 @@
   <div class="group">
     <div class="group-head">أين يذهب دخلك؟</div>
     <section class="card">
-      <p class="sec-sub">توزيع دخلك الكلي على الالتزامات — وما يبقى حراً لك.</p>
       <div class="alloc-bar" id="allocBar"></div>
       <div class="alloc-legend" id="allocLegend"></div>
     </section>
@@ -167,11 +166,10 @@
   <div class="group">
     <div class="group-head">خطتي الشهرية</div>
     <section class="card">
-      <p class="sec-sub">ضع خطتك مرة واحدة هنا، ثم اتبعها كل شهر. زر «شهر جديد» يعيد المتابعة من صفر دون أن يمسح الخطة.</p>
       <div id="planBody"></div>
       <div style="margin-top:16px"><button class="btn" onclick="App.newMonth()">شهر جديد — إعادة المتابعة من صفر</button></div>
     </section>
-    <p class="group-foot">شهر جديد يعيد: المصاريف الشهرية تصبح غير مدفوعة، مصاريف «مرة واحدة» تُحذف، دخل inDrive يُمسح. الديون والاحتياطي والخطة تبقى كما هي، واستلام الراتب والتسبيق يُتتبَّعان بتاريخهما فتنتقل الدورة تلقائياً عند حلول يوم الراتب.</p>
+    <p class="group-foot">يصفّر المتابعة فقط — الخطة والديون والاحتياطي تبقى.</p>
   </div>
   <div style="margin:2px 0 14px"><button class="btn gray" onclick="App.go('summary')" style="width:100%;justify-content:center">الحساب النهائي — كيف أمرّر شهري؟</button></div>
   </div>
@@ -202,7 +200,6 @@
   <div class="group">
     <div class="group-head">الدخل الشهري</div>
     <section class="card">
-      <p class="sec-sub">راتبك الأساسي، والتسبيق الذي تأخذه وسط الشهر.</p>
       <div class="form-row"><label>الراتب الشهري</label><input id="salary" type="number" min="0" inputmode="decimal" placeholder="3000"><span class="unit">درهم</span></div>
       <div class="form-row"><label>يوم استلام الراتب</label><input id="payday" type="number" min="1" max="31" inputmode="decimal" placeholder="30"><span class="unit">1-31</span></div>
       <div class="form-row"><label>تسبيق وسط الشهر</label><input id="avance" type="number" min="0" inputmode="decimal" placeholder="0"><span class="unit">درهم</span></div>
@@ -216,7 +213,6 @@
         <div class="kv"><span>+ دخل inDrive</span><b id="ledIndrive">0 درهم</b></div>
         <div class="kv total"><span>الدخل الكلي</span><b id="ledTotal">0 درهم</b></div>
       </div>
-      <div class="how"><b>كيف يُحسب مصروفك اليومي؟</b><br>مصروفك اليومي = المتبقي بعد كل شيء ÷ أيام الدورة المتبقية (من اليوم حتى الراتب التالي). التسبيق <b>ليس دخلاً إضافياً ولا مصروفاً</b> — هو جزء من راتبك تستلمه مبكراً، لذلك لا يغيّر مصروفك اليومي، بل يغيّر متى يصل المال إلى يدك. الخصومات تُنقص من دخلك قبل كل حساب. وفرّق بين رقمين: <b>«المتاح الآن»</b> = ما استلمته فعلاً في هذه الدورة − ما دفعته فعلاً، أما <b>«المتبقي لك»</b> فهو تقدير الدورة كاملة بعد كل الالتزامات.</div>
     </section>
   </div>
 
@@ -224,7 +220,7 @@
   <div class="group">
     <div class="group-head">دخل inDrive</div>
     <section class="card">
-      <p class="sec-sub">دخل مساعد فقط — هدفه أن يساعدك على الاكتفاء، بلا ضغط. سجّل كل مبلغ يدخل لك منه.</p>
+      <p class="sec-sub">سجّل كل مبلغ يدخل منه.</p>
       <div id="indriveList"></div>
       <div class="addform">
         <input id="indAmount" class="n" type="number" min="0" inputmode="decimal" placeholder="المبلغ">
@@ -239,7 +235,7 @@
   <div class="group">
     <div class="group-head">الاحتياطي</div>
     <section class="card">
-      <p class="sec-sub">مال محفوظ لا يُمسّ إلا للضرورة — وجوده هو ما يجعلك لا تحتاج التسبيق بعد اليوم.</p>
+      <p class="sec-sub">لا يُمسّ إلا للضرورة.</p>
       <div class="form-row"><label>هدف الاحتياطي</label><input id="resTarget" type="number" min="0" inputmode="decimal" placeholder="1000"><span class="unit">درهم</span></div>
       <div class="form-row"><label>ادخار هذا الشهر</label><input id="resMonthly" type="number" min="0" inputmode="decimal" placeholder="0"><span class="unit">درهم</span></div>
       <div class="kv"><span>المبلغ المدّخر حتى الآن</span><b id="resSavedNow">0 درهم</b></div>
@@ -263,7 +259,7 @@
   <div class="group">
     <div class="group-head">المصاريف والاحتياجات</div>
     <section class="card">
-      <p class="sec-sub">كل مصروف يخرج منك — صنّفه ضروري أو ثانوي، وعلّم ما دفعته. الخلط بينهما هو ما يصنع العجز.</p>
+      <p class="sec-sub">صنّف كل مصروف، وعلّم ما دفعته.</p>
       <div id="needsList"></div>
       <div class="addform">
         <input id="needName" placeholder="اسم المصروف (مثال: بنزين)">
@@ -300,7 +296,6 @@
   <div class="group">
     <div class="group-head">الديون والسلف</div>
     <section class="card">
-      <p class="sec-sub">ديون عليك — وديون لك عند الآخرين. كل دين له قسط شهري وتقدّم واضح.</p>
       <h3 class="sub-h">ديون عليّ</h3>
       <div id="debtsOutList"></div>
       <div class="addform">
@@ -330,17 +325,16 @@
   <div class="group">
     <div class="group-head">حصة الوالدين</div>
     <section class="card">
-      <p class="sec-sub">حصة شهرية تعطيها لوالديك — رمزية، لكي يُقال إنك تعطيهم، حتى وهم مكتفون.</p>
+      <p class="sec-sub">حصة رمزية شهرية لوالديك.</p>
       <div class="form-row"><label>الحصة الشهرية</label><input id="parents" type="number" min="0" inputmode="decimal" placeholder="0"><span class="unit">درهم</span></div>
     </section>
-    <p class="group-foot">اقتراح: ابدأ بمبلغ صغير ثابت (مثلاً 200 درهم) وزده بعد الخروج من الأزمة. هذه حصة هدية، وليست تسديد دين.</p>
+    <p class="group-foot">ابدأ صغيراً (مثلاً 200) وزد بعد الأزمة.</p>
   </div>
 
     <!-- 07 Plan -->
   <div class="group">
     <div class="group-head">خطة الخروج من الأزمة</div>
     <section class="card">
-      <p class="sec-sub">مرحلتان: الخروج من الأزمة أولاً، ثم الاكتفاء بعدها.</p>
       <div class="phase" id="phase1">
         <h3>المرحلة 1 — الخروج من الأزمة</h3>
         <p id="phase1Text">لا ديون مسجلة.</p>
@@ -363,7 +357,7 @@
   <div class="group">
     <div class="group-head">أوقاتي</div>
     <section class="card">
-      <p class="sec-sub">نومك وعملك — اكتب الأوقات بصيغة 24 ساعة (مثال: 22:00). المدة تُحسب تلقائياً.</p>
+      <p class="sec-sub">اكتب بصيغة 24 ساعة (مثال: 22:00).</p>
       <div class="time-block">
         <div class="time-head"><span class="t-ic purple"><svg class="ic"><use href="#i-moon"/></svg></span><span>النوم</span><span class="dur" id="sleepDur">—</span></div>
         <div class="form-row"><label>النوم من</label><input id="sleepFrom" class="time-txt" type="text" inputmode="decimal" placeholder="22:00" maxlength="5"></div>
@@ -387,7 +381,7 @@
   <div class="group">
     <div class="group-head">أسبوعي</div>
     <section class="card">
-      <p class="sec-sub">اضغط على أي يوم لتفعيل ما فيه — اليوم الحالي مميّز بالذهب.</p>
+      <p class="sec-sub">اضغط على اليوم لتفعيل ما فيه.</p>
       <div id="weekGrid"></div>
       <div class="week-sum" id="weekSummary"></div>
     </section>
@@ -399,7 +393,6 @@
   <!-- 09 Summary -->
   <div class="group">
     <section class="card statement">
-      <p class="sec-sub">الحساب النهائي — يتحدث تلقائياً مع كل تغيير.</p>
       <div class="kv"><span>الدخل الكلي (راتب + inDrive)</span><b id="sTotalIncome">0 درهم</b></div>
       <div class="kv"><span>− الخصومات</span><b class="neg" id="sDed">0 درهم</b></div>
       <div class="kv"><span>− الاحتياجات (المخطط لها)</span><b class="neg" id="sNeeds">0 درهم</b></div>
@@ -409,7 +402,7 @@
       <div class="kv total"><span>المتبقي لك</span><b id="sLeft">0 درهم</b></div>
       <div id="verdict"></div>
     </section>
-    <p class="group-foot">قاعدة ذهبية: الثانوي يُشترى فقط من المتبقي بعد الضروري — أما الاحتياطي فلا يُمسّ.</p>
+    <p class="group-foot">الثانوي من المتبقي فقط — والاحتياطي لا يُمسّ.</p>
   </div>
   </div>
 
@@ -418,7 +411,7 @@
   <p class="lt-sub">كل حركاتك المالية، من الأحدث إلى الأقدم</p>
   <div class="group">
     <section class="card">
-      <p class="sec-sub">عدّل أو احذف أي حركة وستُحدَّث كل الأرقام تلقائياً.</p>
+      <p class="sec-sub">عدّل أو احذف — الأرقام تُحدَّث تلقائياً.</p>
       <div id="txList"></div>
     </section>
   </div>
