@@ -20,8 +20,11 @@ var App={
     var name=$("quickName").value.trim()||"مصروف يومي";
     S.needs.push({name:name,amount:amt,kind:$("quickKind").value,paid:true,rec:false,note:"",paidDate:todayISO(),paidTs:Date.now()});
     $("quickAmt").value=""; $("quickName").value=""; render();
+    App.closeSheet();
     toast("تم حفظ المصروف ✓ "+dh(amt));
   },
+  openSheet:function(){ var s=$("sheet"), o=$("sheetOverlay"); if(s) s.classList.add("open"); if(o) o.classList.add("open"); var q=$("quickAmt"); if(q) setTimeout(function(){ q.focus(); },320); },
+  closeSheet:function(){ var s=$("sheet"), o=$("sheetOverlay"); if(s) s.classList.remove("open"); if(o) o.classList.remove("open"); },
   askPay:function(i){ PAYOPEN=(PAYOPEN===i)?-1:i; render(); },
   payDebt:function(i){
     var d=S.debtsOut[i]; if(!d) return;

@@ -86,12 +86,12 @@ function render(){
   var sg=$("salaryGotBtn");
   if(sg){ sg.textContent=salRecv?"✓ استلمت الراتب (اضغط للإلغاء)":"استلمت الراتب"; sg.classList.toggle("got",!!salRecv); }
   $("daysLeft").textContent=dl==null?"—":dl+" يوم";
-  if(!ci) $("heroSub").textContent="أدخل راتبك ويوم استلامه في الأسفل";
+  if(!ci) $("heroSub").textContent="أدخل راتبك ويوم استلامه في تبويب الدخل";
   else if(salRecv) $("heroSub").textContent="حتى الراتب التالي — "+ci.cycleDays+" يوماً";
   else if(ci.daysSinceStart===0) $("heroSub").textContent="اليوم يوم الراتب — أكّد الاستلام بعد وصوله";
   else $("heroSub").textContent="فات موعد الراتب منذ "+ci.daysSinceStart+(ci.daysSinceStart===1?" يوم":" أيام")+" — أكّد الاستلام إن وصلك";
   if(av>0) $("heroSub").textContent+=" · تسبيق "+dh(av)+" يوم "+(S.avanceDay||"—")+(avRecv?" (أخذته)":" (لم تأخذه بعد)")+" — راتبك الصافي عند الاستلام "+dh(netPay);
-  var ah=$("availHero"); if(ah){ ah.textContent=dh(availNow); ah.style.color=availNow<0?"var(--red)":"var(--sky2)"; }
+  var ah=$("availHero"); if(ah){ ah.textContent=dh(availNow); ah.style.color=availNow<0?"var(--neg)":"var(--pos)"; }
 
   // ---- صفحة الدخل: بطاقة حالة الدورة + سجل الدخل الحي ----
   var css_=$("cycleSalStatus");
@@ -133,7 +133,7 @@ function render(){
   $("daily").textContent=daily==null?"—":num(daily);
   $("dailyBar").textContent=daily==null?"—":num(daily);
   $("sLeft").textContent=dh(left);
-  $("sLeft").style.color=left<0?"var(--red)":"var(--sky2)";
+  $("sLeft").style.color=left<0?"var(--neg)":"var(--gold2)";
   $("sLeftHero").textContent=dh(left);
   $("sLeftBar").textContent=dh(left);
   $("debtsHero").textContent=dh(debtsOutRemain);
@@ -148,24 +148,24 @@ function render(){
     if(salary>0&&!salRecv){
       // الراتب لم يُستلم بعد: الرقم الكبير هو المتاح فعلياً — سالب بالأحمر إن صرفت قبل الاستلام
       sl.textContent=dh(availNow);
-      sl.style.color=availNow<0?"#fca5a5":"var(--sky2)";
+      sl.style.color=availNow<0?"#ffb4a2":"var(--gold2)";
       sst.textContent=!ci?"لم تستلم الراتب بعد — حدّد يوم استلامه في تبويب الدخل."
         :(ci.daysSinceStart===0?"لم تستلم الراتب بعد — مستحق اليوم.":"لم تستلم الراتب بعد — فات موعده منذ "+ci.daysSinceStart+(ci.daysSinceStart===1?" يوم":" أيام")+".");
-      sst.style.color="#fde68a";
+      sst.style.color="#ffd98a";
       sls.textContent="بعد الاستلام سيتبقى لك: "+dh(left)+" · مصروفك اليومي: "+(daily==null?"—":num(daily)+" درهم");
       if(sgb) sgb.style.display="";
     }else if(salary>0&&salRecv){
       sl.textContent=dh(left);
-      sl.style.color=left<0?"#fca5a5":"var(--sky2)";
+      sl.style.color=left<0?"#ffb4a2":"var(--gold2)";
       sst.textContent="استلمت الراتب ✓"+(S.salaryGotDate?" في "+fmtShortDate(S.salaryGotDate):"")+" · المتاح الآن: "+dh(availNow);
-      sst.style.color=availNow<0?"#fca5a5":"#d1fae5";
+      sst.style.color=availNow<0?"#ffb4a2":"#bfe8cf";
       sls.textContent="مصروفك اليومي: "+(daily==null?"—":num(daily)+" درهم")+" · الأيام حتى الراتب: "+(dl==null?"—":dl);
       if(sgb) sgb.style.display="none";
     }else{
       sl.textContent=dh(availNow);
-      sl.style.color=availNow<0?"#fca5a5":"var(--sky2)";
+      sl.style.color=availNow<0?"#ffb4a2":"var(--gold2)";
       sst.textContent="أدخل راتبك في تبويب الدخل لتبدأ.";
-      sst.style.color="#d1fae5";
+      sst.style.color="#bfe8cf";
       sls.textContent="مصروفك اليومي: "+(daily==null?"—":num(daily)+" درهم");
       if(sgb) sgb.style.display="none";
     }
@@ -198,7 +198,7 @@ function render(){
   var pct=totalIncome?Math.min(100,Math.max(0,((totalIncome-left)/totalIncome)*100)):0;
   $("spentPct").textContent=Math.round(pct)+"%";
   var deg=(pct*3.6).toFixed(1);
-  $("ringBox").style.background="conic-gradient(#6ee7b7 0deg,#34d399 "+deg+"deg,rgba(255,255,255,.18) "+deg+"deg 360deg)";
+  $("ringBox").style.background="conic-gradient(#f5d07a 0deg,#e9b44c "+deg+"deg,rgba(255,255,255,.12) "+deg+"deg 360deg)";
 
   // الخطوة التالية: شيء واحد واضح، بلا تشتيت (نية التنفيذ)
   var ns=$("nextStep");
@@ -377,13 +377,39 @@ function render(){
     var planOnceTotal=sum(planOnce,function(n){ return +n.amount||0; });
     var paidCount=S.needs.filter(function(n){ return n.paid; }).length;
     pb.innerHTML=
-      '<div class="plan-sec"><h3>الدخل <button class="edit" onclick="App.go(\'income\')">تعديل</button></h3><div class="plan-line">راتب <b>'+dh(salary)+'</b> − خصومات <b>'+dh(ded)+'</b> = صافي شهري <b>'+dh(incomeNet)+'</b> · تسبيق <b>'+dh(av)+'</b> يوم <b>'+(S.avanceDay||"—")+'</b> '+(S.avanceGot?"(أخذته ✓)":"(لم تأخذه بعد)")+' · '+(S.salaryGot?"استلمت الراتب ✓":"لم تستلم الراتب بعد")+'</div></div>'
+      '<div class="plan-sec"><h3>الدخل <button class="edit" onclick="App.go(\'income\')">تعديل</button></h3><div class="plan-line">راتب <b>'+dh(salary)+'</b> − خصومات <b>'+dh(ded)+'</b> = صافي شهري <b>'+dh(incomeNet)+'</b> · تسبيق <b>'+dh(av)+'</b> يوم <b>'+(S.avanceDay||"—")+'</b> '+(avRecv?"(أخذته ✓)":"(لم تأخذه بعد)")+' · '+(salRecv?"استلمت الراتب ✓":"لم تستلم الراتب بعد")+'</div></div>'
       +'<div class="plan-sec"><h3>المصاريف الثابتة كل شهر <button class="edit" onclick="App.go(\'needs\')">تعديل</button></h3><div class="plan-line">'+(planNeeds.length?planNeeds.map(function(n){ return esc(n.name)+" "+dh(n.amount); }).join(" · "):"لا مصاريف ثابتة بعد — أضفها من تبويب المصاريف.")+'</div><div class="plan-line">المجموع: <b>'+dh(planNeedsTotal)+'</b> · دفعت منها: <b>'+paidCount+' من '+S.needs.length+' مصروف</b></div></div>'
       +(planOnce.length?'<div class="plan-sec"><h3>مصاريف لمرة واحدة</h3><div class="plan-line">'+planOnce.map(function(n){ return esc(n.name)+" "+dh(n.amount); }).join(" · ")+' — المجموع: <b>'+dh(planOnceTotal)+'</b></div></div>':"")
       +'<div class="plan-sec"><h3>الديون والأقساط <button class="edit" onclick="App.go(\'debts\')">تعديل</button></h3><div class="plan-line">المتبقي عليك: <b>'+dh(debtsOutRemain)+'</b> · القسط الشهري: <b>'+dh(debtsMonthly)+'</b> · لك عند الآخرين: <b>'+dh(debtsInTotal)+'</b></div></div>'
       +'<div class="plan-sec"><h3>الوالدين <button class="edit" onclick="App.go(\'debts\')">تعديل</button></h3><div class="plan-line">حصة الوالدين: <b>'+dh(parents)+'</b></div></div>'
       +'<div class="plan-sec"><h3>الاحتياطي <button class="edit" onclick="App.go(\'income\')">تعديل</button></h3><div class="plan-line">هدف الاحتياطي: <b>'+dh(resTarget)+'</b> · ادخار شهري: <b>'+dh(resMonthly)+'</b> · مدّخر حتى الآن: <b>'+dh(resSaved)+'</b></div></div>'
       +'<div class="plan-sec"><h3>أسبوع العمل <button class="edit" onclick="App.go(\'schedule\')">تعديل</button></h3><div class="plan-line">أيام العمل: <b>'+workDays.length+'</b> · ساعات العمل: <b>'+(wNormal==null?"—":fmtDur(totalWorkMins))+'</b> · أيام العطلة: <b>'+offDays+'</b> · أيام المنزل: <b>'+(homeDays.length?homeDays.join("، "):"—")+'</b></div></div>';
+  }
+
+  // ---- شريط توزيع الدخل: أين يذهب دخلك الكلي؟ ----
+  var allocBar=$("allocBar"), allocLegend=$("allocLegend");
+  if(allocBar&&allocLegend){
+    var allocTotal=totalIncome+ded; // الدخل قبل الخصومات ليظهر أثرها في الشريط
+    var segs=[
+      {label:"الاحتياجات",val:allNeeds,color:"#e9b44c"},
+      {label:"أقساط الديون",val:debtsMonthly,color:"#ff9d8a"},
+      {label:"الوالدين",val:parents,color:"#c9a7eb"},
+      {label:"الاحتياطي",val:resMonthly,color:"#7fd8a4"},
+      {label:"الخصومات",val:ded,color:"#8a7a5e"},
+      {label:"حرّ لك",val:Math.max(0,left),color:"#f5d07a"}
+    ].filter(function(s){ return s.val>0; });
+    if(!allocTotal||!segs.length){
+      allocBar.innerHTML="";
+      allocLegend.innerHTML='<span class="lg">أدخل دخلك لترى توزيعه هنا.</span>';
+    }else{
+      allocBar.innerHTML=segs.map(function(s){
+        var w=Math.max(1.5,(s.val/allocTotal)*100);
+        return '<i style="width:'+w.toFixed(1)+'%;background:'+s.color+'" title="'+esc(s.label)+': '+dh(s.val)+'"></i>';
+      }).join("");
+      allocLegend.innerHTML=segs.map(function(s){
+        return '<span class="lg"><span class="sw" style="background:'+s.color+'"></span>'+esc(s.label)+' '+dh(s.val)+'</span>';
+      }).join("")+(left<0?'<span class="lg" style="color:var(--neg)">تجاوز: '+dh(-left)+'</span>':"");
+    }
   }
 
   // ---- تنبيهات بصرية: أقساط، راتب، تسبيق، تجاوز ----
