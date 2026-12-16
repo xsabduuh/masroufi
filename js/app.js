@@ -153,6 +153,28 @@ var App={
   },
   go:function(name){ showTab(name); },
   goBack:function(){ App.go(PREV_TAB||'home'); },
+  exportData:function(){
+    var blob=new Blob([exportJSON()],{type:"application/json"});
+    var name="masroufi-backup-"+todayISO()+".json";
+    var done=function(){ S.lastBackup=todayISO(); save(); render(); toast("حُفظت النسخة الاحتياطية ✓"); };
+    try{
+      var file=new File([blob],name,{type:"application/json"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){ navigator.share({files:[file],title:"نسخة مصروفي الاحتياطية"}).then(done).catch(function(){}); return; }
+    }catch(e){}
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); done();
+  },
+  importData:function(){ var f=$("importFile"); if(f) f.click(); },
+  onImportFile:function(input){
+    var file=input.files&&input.files[0]; input.value="";
+    if(!file) return;
+    var r=new FileReader();
+    r.onload=function(){
+      if(!confirm("استيراد هذه النسخة؟ ستُستبدل بياناتك الحالية بها.")) return;
+      if(importJSON(String(r.result||""))){ render(); toast("استُوردت النسخة ✓"); }
+      else alert("الملف غير صالح — اختر نسخة مصروفي الاحتياطية.");
+    };
+    r.readAsText(file);
+  },
   resetAll:function(){ if(confirm("مسح كل شيء والبدء من صفر؟ ستفقد كل البيانات.")){ localStorage.removeItem(KEY); location.reload(); } }
 };
 ["salary","payday","avance","avanceDay","deductions","parents","resTarget","resMonthly"].forEach(function(id){

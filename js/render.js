@@ -71,6 +71,7 @@ function render(){
   $("resTarget").value=S.resTarget===""?"":S.resTarget;
   $("resMonthly").value=S.resMonthly===""?"":S.resMonthly;
   var rsn=$("resSavedNow"); if(rsn) rsn.textContent=dh(resSaved);
+  var lb=$("lastBackup"); if(lb) lb.textContent=S.lastBackup?("آخر نسخة احتياطية: "+fmtShortDate(S.lastBackup)):"لا نسخة احتياطية بعد — صدّر واحدة الآن.";
   var ag=$("avanceGotBtn");
   if(ag){ ag.textContent=avRecv?"أخذت التسبيق ✓ — تراجع":"أخذت التسبيق"; ag.classList.toggle("got",!!avRecv); ag.disabled=!(av>0); }
   $("sleepFrom").value=S.sleepFrom||"";
@@ -116,16 +117,19 @@ function render(){
     }
   }
   var crg=$("cycleRange");
-  if(crg) crg.textContent=ci?("الدورة: "+fmtShortDate(isoLocal(ci.start))+" ← "+fmtShortDate(isoLocal(ci.next))):"حدّد يوم الراتب.";
+  if(crg){ crg.textContent=ci?("الدورة: "+fmtShortDate(isoLocal(ci.start))+" ← "+fmtShortDate(isoLocal(ci.next))):""; crg.style.display=ci?"":"none"; }
+  var cal=$("cycleAvLine"); if(cal) cal.style.display=av>0?"":"none";
+  var cpw=$("cycleProgWrap"); if(cpw) cpw.style.display=ci?"":"none";
+  var cpr=$("cycleProgRow"); if(cpr) cpr.style.display=ci?"":"none";
   var cb=$("cycleBar"); if(cb) cb.style.width=(ci&&ci.cycleLength>0?Math.min(100,Math.round(ci.daysSinceStart/ci.cycleLength*100)):0)+"%";
   var cdt=$("cycleDaysText");
-  if(cdt) cdt.textContent=ci?("انقضى "+ci.daysSinceStart+" من "+ci.cycleLength+" · المتبقي "+ci.cycleDays):"—";
+  if(cdt) cdt.textContent=ci?("انقضى "+ci.daysSinceStart+" من "+ci.cycleLength+" · المتبقي "+ci.cycleDays):"";
   var dm=$("dailyMath");
-  if(dm) dm.textContent=(ci&&daily!=null)?("اليومي = المتبقي "+dh(left)+" ÷ "+ci.cycleDays+" يوماً = "+num(daily)+" درهم"):"حدّد الراتب ويومه ليُحسب اليومي.";
+  if(dm){ var showDm=!!(ci&&daily!=null&&salary>0); dm.style.display=showDm?"":"none"; dm.textContent=showDm?("اليومي = المتبقي "+dh(left)+" ÷ "+ci.cycleDays+" يوماً = "+num(daily)+" درهم"):""; }
   var ls=$("ledSalary"); if(ls) ls.textContent=dh(salary);
   var ld2=$("ledDed"); if(ld2) ld2.textContent="− "+dh(ded);
   var ln=$("ledNet"); if(ln) ln.textContent=dh(incomeNet);
-  var lnp=$("ledNetPayNote"); if(lnp) lnp.textContent=avRecv?"(بعد خصم التسبيق)":"(التسبيق لم يُؤخذ بعد)";
+  var lnp=$("ledNetPayNote"); if(lnp) lnp.textContent=av<=0?"":(avRecv?"(بعد خصم التسبيق)":"(التسبيق لم يُؤخذ بعد)");
   var li=$("ledIndrive"); if(li) li.textContent=dh(indTotal);
   var lt=$("ledTotal"); if(lt) lt.textContent=dh(totalIncome);
 
@@ -169,10 +173,12 @@ function render(){
       sl.style.color=availNow<0?"#b3261e":"#2a1f08";
       sst.textContent="أدخل راتبك في الدخل.";
       sst.style.color="#14532d";
-      sls.textContent="اليومي: "+(daily==null?"—":num(daily)+" درهم");
+      sls.textContent="";
       if(sgb) sgb.style.display="none";
     }
   }
+  var sh=$("sumHint"); if(sh) sh.style.display=salary>0?"":"none";
+  var rc=$("ringCap"); if(rc) rc.style.display=totalIncome>0?"":"none";
   var st=$("sumToday"); if(st) st.textContent=dh(todaySpend);
   var sts=$("sumTodaySub"); if(sts) sts.textContent="المخطط اليوم: "+(daily==null?"—":num(daily)+" درهم");
   var sn=$("sumNext"), sns=$("sumNextSub");

@@ -437,3 +437,6 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
 input,textarea,select{-webkit-user-select:text;user-select:text}
 
 .btn:disabled{opacity:.35;pointer-events:none}
+
+.btnrow{display:flex;gap:10px}
+.btnrow .btn{flex:1}

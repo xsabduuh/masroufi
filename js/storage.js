@@ -10,7 +10,7 @@ var DEF={
   parents:"",
   resTarget:"", resMonthly:"", resSaved:"",
   sleepFrom:"", sleepTo:"", workFrom:"", workTo:"",
-  lateDay:"", lateFrom:"15:00", lateTo:"23:00",
+  lateDay:"", lateFrom:"15:00", lateTo:"23:00", lastBackup:"",
   days:blankDays()
 };
 function deepCopy(o){ return JSON.parse(JSON.stringify(o)); }
@@ -29,7 +29,7 @@ function $(id){ return document.getElementById(id); }
 function dh(n){ n=Math.round((+n||0)*100)/100; return n.toLocaleString("en-US")+" درهم"; }
 function num(n){ return Math.round(+n||0).toLocaleString("en-US"); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ if(!window._saveWarned){ window._saveWarned=true; try{ toast("تعذّر حفظ البيانات على جهازك — تحقق من مساحة التخزين."); }catch(_){} } } }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ if(!window._saveWarned){ window._saveWarned=true; try{ toast("تعذّر الحفظ — تحقق من مساحة التخزين."); }catch(_){} } } }
 // تاريخ محلي بصيغة YYYY-MM-DD (لا toISOString لأنه بتوقيت UTC وقد يرجّع يوماً سابقاً بعد منتصف الليل)
 function isoLocal(d){ var p=function(n){ return String(n).padStart(2,"0"); }; return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
 function todayISO(){ return isoLocal(new Date()); }
@@ -77,3 +77,24 @@ function avanceDateInCycle(ci){
   return cand;
 }
 function sum(a,f){ return a.reduce(function(t,x){ return t+(f(x)||0); },0); }
+
+// نسخة احتياطية: تصدير/استيراد JSON مع تحقق من الشكل
+function exportJSON(){
+  return JSON.stringify({app:"masroufi",version:1,exportedAt:todayISO(),data:S},null,2);
+}
+function importJSON(text){
+  var obj;
+  try{ obj=JSON.parse(text); }catch(e){ return false; }
+  var d=(obj&&obj.app==="masroufi"&&obj.data)?obj.data:obj;
+  if(!d||typeof d!=="object"||Array.isArray(d)) return false;
+  var arrKeys=["indrive","needs","debtsOut","debtsIn","resMoves"];
+  for(var i=0;i<arrKeys.length;i++){ if(d[arrKeys[i]]!==undefined&&!Array.isArray(d[arrKeys[i]])) return false; }
+  var fresh=deepCopy(DEF);
+  Object.keys(d).forEach(function(k){
+    if(!(k in DEF)) return;
+    if(k==="days"&&d.days){ Object.keys(d.days).forEach(function(dd){ if(fresh.days[dd]&&d.days[dd]&&typeof d.days[dd]==="object") Object.assign(fresh.days[dd],d.days[dd]); }); }
+    else fresh[k]=d[k];
+  });
+  S=fresh; save(); return true;
+}
+try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}

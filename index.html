@@ -79,7 +79,7 @@
         <div class="sum-sub" id="sumLeftSub">—</div>
         <div class="hero-sub" id="heroSub"></div>
         <button class="btn small sum-btn" id="sumGotBtn" onclick="event.stopPropagation();App.toggleSalaryGot()" style="display:none">استلمت الراتب</button>
-        <div class="sum-hint">اضغط لعرض الحساب الكامل</div>
+        <div class="sum-hint" id="sumHint">اضغط لعرض الحساب الكامل</div>
       </div>
       <div class="hero-ring">
         <div class="ring" id="ringBox">
@@ -88,7 +88,7 @@
             <div class="ring-unit">درهم / يوم</div>
           </div>
         </div>
-        <div class="ring-cap">مخصوم من دخلك <b id="spentPct">0٪</b></div>
+        <div class="ring-cap" id="ringCap">مخصوم من دخلك <b id="spentPct">0٪</b></div>
       </div>
     </div>
   </div>
@@ -126,11 +126,24 @@
     </section>
   </div>
 
+  <div class="group">
+    <div class="group-head">بياناتك</div>
+    <section class="card">
+      <div class="btnrow">
+        <button class="btn" onclick="App.exportData()">تصدير نسخة احتياطية</button>
+        <button class="btn gray" onclick="App.importData()">استيراد نسخة</button>
+      </div>
+      <p class="sec-sub" id="lastBackup" style="margin-top:10px"></p>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="App.onImportFile(this)">
+    </section>
+    <p class="group-foot">التصدير يحفظ ملفاً بنسخة من كل بياناتك — احتفظ به في ملفاتك، والاستيراد يعيدها عند الحاجة.</p>
+  </div>
+
   <div class="resetrow">
     <button class="btn plain danger" onclick="App.resetAll()">مسح كل شيء والبدء من صفر</button>
     <span>يُحفظ كل شيء تلقائياً على جهازك.</span>
   </div>
-  <footer>مصروفي v13.3.2 — يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
+  <footer>مصروفي v14.0 — نسخة مستقرة · يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
   </div>
 
   <div class="tab-page" id="page-plan">
@@ -146,7 +159,7 @@
 
   <div class="nextstep">
     <div class="ns-ico"><svg class="ic"><use href="#i-arrow"/></svg></div>
-    <div class="ns-body"><div class="ns-t">خطوتك التالية</div><div class="ns-x" id="nextStep">أدخل راتبك أولاً، وسأخبرك بالخطوة التالية.</div></div>
+    <div class="ns-body"><div class="ns-t">خطوتك التالية</div><div class="ns-x" id="nextStep">أدخل راتبك أولاً.</div></div>
   </div>
 
   <!-- أين يذهب دخلك؟ -->
@@ -182,12 +195,12 @@
         <div class="cycle-text" id="cycleSalStatus">—</div>
         <button class="btn small" id="salaryGotBtn" onclick="App.toggleSalaryGot()">استلمت الراتب</button>
       </div>
-      <div class="cycle-line">
+      <div class="cycle-line" id="cycleAvLine">
         <div class="cycle-text" id="cycleAvStatus">—</div>
         <button class="btn small gray" id="avanceGotBtn" onclick="App.toggleAvanceGot()">أخذت التسبيق</button>
       </div>
-      <div class="bar" style="margin-top:12px"><i id="cycleBar" style="width:0%"></i></div>
-      <div class="kv"><span>تقدّم الدورة</span><b id="cycleDaysText">—</b></div>
+      <div class="bar" id="cycleProgWrap" style="margin-top:12px"><i id="cycleBar" style="width:0%"></i></div>
+      <div class="kv" id="cycleProgRow"><span>تقدّم الدورة</span><b id="cycleDaysText">—</b></div>
       <div class="how" id="dailyMath" style="margin-top:12px">—</div>
     </section>
   </div>
@@ -337,7 +350,7 @@
       </div>
       <div class="phase" id="phase2">
         <h3>المرحلة 2 — ما بعد الأزمة: الاكتفاء</h3>
-        <p id="phase2Text">بعد تسديد الديون، يتحرر مبلغ شهري يذهب للاحتياطي.</p>
+        <p id="phase2Text">يتحرر مبلغ شهري للاحتياطي.</p>
       </div>
     </section>
   </div>
