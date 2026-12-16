@@ -23,8 +23,9 @@ var App={
     App.closeSheet();
     toast("تم حفظ المصروف ✓ "+dh(amt));
   },
-  openSheet:function(){ var s=$("sheet"), o=$("sheetOverlay"); if(s) s.classList.add("open"); if(o) o.classList.add("open"); var q=$("quickAmt"); if(q) setTimeout(function(){ q.focus(); },320); },
-  closeSheet:function(){ var s=$("sheet"), o=$("sheetOverlay"); if(s) s.classList.remove("open"); if(o) o.classList.remove("open"); },
+  openSheet:function(){ var s=$("sheet"), o=$("sheetOverlay"), w=$("wrap"); if(s){ s.style.transform=""; s.classList.add("open"); } if(o) o.classList.add("open"); if(w) w.classList.add("sheet-open"); var q=$("quickAmt"); if(q) setTimeout(function(){ q.focus(); },380); },
+  closeSheet:function(){ var s=$("sheet"), o=$("sheetOverlay"), w=$("wrap"); if(s){ s.style.transform=""; s.classList.remove("open"); } if(o) o.classList.remove("open"); if(w) w.classList.remove("sheet-open"); },
+  setSeg:function(btn,id,val){ var seg=btn.parentNode; var btns=seg.querySelectorAll(".seg-btn"); for(var i=0;i<btns.length;i++) btns[i].classList.remove("active"); btn.classList.add("active"); var h=$(id); if(h) h.value=val; },
   askPay:function(i){ PAYOPEN=(PAYOPEN===i)?-1:i; render(); },
   payDebt:function(i){
     var d=S.debtsOut[i]; if(!d) return;
@@ -188,6 +189,8 @@ var TXEDIT=null; // مفتاح الحركة المفتوح فيها نموذج �
 function toast(msg){ var el=$("toast"); if(!el) return; el.textContent=msg; el.classList.add("show"); clearTimeout(window._toastT); window._toastT=setTimeout(function(){ el.classList.remove("show"); },2500); }
 function normDateInput(v,fallback){ var s=String(v||"").trim(); var m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if(m){ var d=new Date(+m[1],+m[2]-1,+m[3]); if(!isNaN(d.getTime())) return isoLocal(d); } var m2=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/); if(m2){ var d2=new Date(+m2[3],+m2[2]-1,+m2[1]); if(!isNaN(d2.getTime())) return isoLocal(d2); } return fallback; }
 function tabFromHash(){ var h=(location.hash||"").replace("#",""); return TABS.indexOf(h)>=0?h:"home"; }
+var TAB_TITLES={home:"مصروفي",plan:"خطتي",income:"الدخل",needs:"المصاريف",debts:"الديون",schedule:"المواعيد",history:"السجل",summary:"الخلاصة"};
+var CURRENT_TAB="home";
 function showTab(name){
   if(TABS.indexOf(name)<0) name="home";
   TABS.forEach(function(t){
@@ -196,9 +199,52 @@ function showTab(name){
     var b=document.querySelector('[data-tab="'+t+'"]');
     if(b) b.classList.toggle("active",t===name);
   });
+  CURRENT_TAB=name;
+  var nt=$("navTitle"); if(nt) nt.textContent=TAB_TITLES[name]||"مصروفي";
+  var nb=$("navBack");
+  if(nb){
+    var isSub=(name==="summary"||name==="history");
+    nb.style.display=isSub?"":"none";
+    var nl=$("navBackLabel"); if(nl) nl.textContent="رجوع";
+  }
+  var nav=$("navbar"); if(nav) nav.classList.remove("scrolled");
   if(location.hash!=="#"+name){ try{ history.replaceState(null,"","#"+name); }catch(e){} }
   window.scrollTo(0,0);
 }
+// انهيار العنوان الكبير في شريط التنقّل عند التمرير (أسلوب iOS)
+window.addEventListener("scroll",function(){
+  var nav=$("navbar"); if(!nav) return;
+  nav.classList.toggle("scrolled",window.scrollY>44);
+},{passive:true});
+// سحب ورقة المصروف السريع للأسفل للإغلاق
+(function(){
+  var sheet=$("sheet"), grip=$("sheetGrip"); if(!sheet||!grip) return;
+  var startY=null, dy=0;
+  function onStart(e){ startY=e.touches[0].clientY; dy=0; sheet.style.transition="none"; }
+  function onMove(e){ if(startY===null) return; dy=Math.max(0,e.touches[0].clientY-startY); sheet.style.transform="translateY("+dy+"px)"; }
+  function onEnd(){ sheet.style.transition=""; if(dy>80) App.closeSheet(); else sheet.style.transform=""; startY=null; dy=0; }
+  [grip,document.querySelector(".sheet-head")].forEach(function(el){
+    if(!el) return;
+    el.addEventListener("touchstart",onStart,{passive:true});
+    el.addEventListener("touchmove",onMove,{passive:true});
+    el.addEventListener("touchend",onEnd,{passive:true});
+  });
+})();
+// سحب من حافة الشاشة للرجوع في الصفحات الفرعية (أسلوب iOS)
+(function(){
+  var sx=null;
+  document.addEventListener("touchstart",function(e){
+    if(CURRENT_TAB!=="summary"&&CURRENT_TAB!=="history"){ sx=null; return; }
+    var x=e.touches[0].clientX;
+    sx=(x>window.innerWidth-28)?x:null;
+  },{passive:true});
+  document.addEventListener("touchend",function(e){
+    if(sx===null) return;
+    var dx=e.changedTouches[0].clientX-sx;
+    sx=null;
+    if(dx<-70) App.goBack();
+  },{passive:true});
+})();
 window.addEventListener("hashchange",function(){ showTab(tabFromHash()); });
 showTab(tabFromHash());
 render();

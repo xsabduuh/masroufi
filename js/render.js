@@ -91,7 +91,7 @@ function render(){
   else if(ci.daysSinceStart===0) $("heroSub").textContent="اليوم يوم الراتب — أكّد الاستلام بعد وصوله";
   else $("heroSub").textContent="فات موعد الراتب منذ "+ci.daysSinceStart+(ci.daysSinceStart===1?" يوم":" أيام")+" — أكّد الاستلام إن وصلك";
   if(av>0) $("heroSub").textContent+=" · تسبيق "+dh(av)+" يوم "+(S.avanceDay||"—")+(avRecv?" (أخذته)":" (لم تأخذه بعد)")+" — راتبك الصافي عند الاستلام "+dh(netPay);
-  var ah=$("availHero"); if(ah){ ah.textContent=dh(availNow); ah.style.color=availNow<0?"var(--neg)":"var(--pos)"; }
+  var ah=$("availHero"); if(ah){ ah.textContent=dh(availNow); ah.style.color=availNow<0?"var(--red)":"var(--green)"; }
 
   // ---- صفحة الدخل: بطاقة حالة الدورة + سجل الدخل الحي ----
   var css_=$("cycleSalStatus");
@@ -133,12 +133,12 @@ function render(){
   $("daily").textContent=daily==null?"—":num(daily);
   $("dailyBar").textContent=daily==null?"—":num(daily);
   $("sLeft").textContent=dh(left);
-  $("sLeft").style.color=left<0?"var(--neg)":"var(--gold2)";
+  $("sLeft").style.color=left<0?"var(--red)":"var(--tint2)";
   $("sLeftHero").textContent=dh(left);
   // شريط الحالة يعرض نفس رقم بطاقة البطل: المتاح الآن قبل الاستلام، وتقدير الدورة بعده
   var headlineVal=(salary>0&&salRecv)?left:availNow;
   $("sLeftBar").textContent=dh(headlineVal);
-  $("sLeftBar").style.color=headlineVal<0?"var(--neg)":"";
+  $("sLeftBar").style.color=headlineVal<0?"var(--red)":"";
   $("debtsHero").textContent=dh(debtsOutRemain);
   // ---- بطاقات ملخص الرئيسية: المتبقي / مصروف اليوم / أقرب التزام ----
   var todayStr=todayISO();
@@ -151,24 +151,24 @@ function render(){
     if(salary>0&&!salRecv){
       // الراتب لم يُستلم بعد: الرقم الكبير هو المتاح فعلياً — سالب بالأحمر إن صرفت قبل الاستلام
       sl.textContent=dh(availNow);
-      sl.style.color=availNow<0?"#ffb4a2":"var(--gold2)";
+      sl.style.color=availNow<0?"#b3261e":"#2a1f08";
       sst.textContent=!ci?"لم تستلم الراتب بعد — حدّد يوم استلامه في تبويب الدخل."
         :(ci.daysSinceStart===0?"لم تستلم الراتب بعد — مستحق اليوم.":"لم تستلم الراتب بعد — فات موعده منذ "+ci.daysSinceStart+(ci.daysSinceStart===1?" يوم":" أيام")+".");
-      sst.style.color="#ffd98a";
+      sst.style.color="#7a4d00";
       sls.textContent="بعد الاستلام سيتبقى لك: "+dh(left)+" · مصروفك اليومي: "+(daily==null?"—":num(daily)+" درهم");
       if(sgb) sgb.style.display="";
     }else if(salary>0&&salRecv){
       sl.textContent=dh(left);
-      sl.style.color=left<0?"#ffb4a2":"var(--gold2)";
+      sl.style.color=left<0?"#b3261e":"#2a1f08";
       sst.textContent="استلمت الراتب ✓"+(S.salaryGotDate?" في "+fmtShortDate(S.salaryGotDate):"")+" · المتاح الآن: "+dh(availNow);
-      sst.style.color=availNow<0?"#ffb4a2":"#bfe8cf";
+      sst.style.color=availNow<0?"#b3261e":"#14532d";
       sls.textContent="مصروفك اليومي: "+(daily==null?"—":num(daily)+" درهم")+" · الأيام حتى الراتب: "+(dl==null?"—":dl);
       if(sgb) sgb.style.display="none";
     }else{
       sl.textContent=dh(availNow);
-      sl.style.color=availNow<0?"#ffb4a2":"var(--gold2)";
+      sl.style.color=availNow<0?"#b3261e":"#2a1f08";
       sst.textContent="أدخل راتبك في تبويب الدخل لتبدأ.";
-      sst.style.color="#bfe8cf";
+      sst.style.color="#14532d";
       sls.textContent="مصروفك اليومي: "+(daily==null?"—":num(daily)+" درهم");
       if(sgb) sgb.style.display="none";
     }
@@ -201,7 +201,7 @@ function render(){
   var pct=totalIncome?Math.min(100,Math.max(0,((totalIncome-left)/totalIncome)*100)):0;
   $("spentPct").textContent=Math.round(pct)+"٪";
   var deg=(pct*3.6).toFixed(1);
-  $("ringBox").style.background="conic-gradient(#f5d07a 0deg,#e9b44c "+deg+"deg,rgba(255,255,255,.12) "+deg+"deg 360deg)";
+  $("ringBox").style.background="conic-gradient(#3a2c12 0deg,#6b4d12 "+deg+"deg,rgba(58,44,18,.2) "+deg+"deg 360deg)";
 
   // الخطوة التالية: شيء واحد واضح، بلا تشتيت (نية التنفيذ)
   var ns=$("nextStep");
@@ -394,12 +394,12 @@ function render(){
   if(allocBar&&allocLegend){
     var allocTotal=totalIncome+ded; // الدخل قبل الخصومات ليظهر أثرها في الشريط
     var segs=[
-      {label:"الاحتياجات",val:allNeeds,color:"#e9b44c"},
-      {label:"أقساط الديون",val:debtsMonthly,color:"#ff9d8a"},
-      {label:"الوالدين",val:parents,color:"#c9a7eb"},
-      {label:"الاحتياطي",val:resMonthly,color:"#7fd8a4"},
-      {label:"الخصومات",val:ded,color:"#8a7a5e"},
-      {label:"حرّ لك",val:Math.max(0,left),color:"#f5d07a"}
+      {label:"الاحتياجات",val:allNeeds,color:"#0a84ff"},
+      {label:"أقساط الديون",val:debtsMonthly,color:"#ff453a"},
+      {label:"الوالدين",val:parents,color:"#bf5af2"},
+      {label:"الاحتياطي",val:resMonthly,color:"#30d158"},
+      {label:"الخصومات",val:ded,color:"#8e8e93"},
+      {label:"حرّ لك",val:Math.max(0,left),color:"#e9b44c"}
     ].filter(function(s){ return s.val>0; });
     if(!allocTotal||!segs.length){
       allocBar.innerHTML="";

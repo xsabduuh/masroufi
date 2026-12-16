@@ -1,5 +1,5 @@
 // مصروفي — Service Worker: يعمل دون إنترنت بعد أول تحميل، والتحديثات تصل فوراً
-var CACHE = "masroufi-v12.2";
+var CACHE = "masroufi-v13";
 var FILES = [
   "./",
   "index.html",
@@ -11,7 +11,7 @@ var FILES = [
   "assets/icons/icon.svg",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
-  "assets/icons/maskable-512.png",
+  "assets/icons/maskable-512.png","assets/splash/splash-1170x2532.png","assets/splash/splash-1290x2796.png","assets/splash/splash-750x1334.png",
   "assets/icons/icon-180.png"
 ];
 self.addEventListener("install", function (e) {

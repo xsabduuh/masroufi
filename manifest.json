@@ -1,5 +1,5 @@
 {
-  "background_color": "#16130e",
+  "background_color": "#000000",
   "description": "دخلك، مصاريفك، ديونك، احتياطيّك، ومواعيدك — في تطبيق واحد.",
   "dir": "rtl",
   "display": "standalone",
@@ -71,5 +71,5 @@
     }
   ],
   "start_url": "./index.html",
-  "theme_color": "#16130e"
+  "theme_color": "#000000"
 }

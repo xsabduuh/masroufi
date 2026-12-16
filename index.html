@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16130e">
+<meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="مصروفي — نظّم دخلك، مصاريفك، ديونك، ومواعيدك. تطبيق فارغ: أنت تضع كل شيء بنفسك.">
 <title>مصروفي — نظّم شهرك</title>
@@ -14,7 +14,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مصروفي">
 <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="assets/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" href="assets/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="assets/splash/splash-750x1334.png">
 <link rel="stylesheet" href="css/style.css">
 
 </head>
@@ -45,56 +49,60 @@
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v-4"/><path d="M12 17V7"/><path d="M17 13v-2"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   </defs>
 </svg>
 
-<header class="appbar">
-  <div class="appbar-row">
-    <div class="brand">
-      <div class="logo"><svg class="ic"><use href="#i-trophy"/></svg></div>
-      <div class="brand-txt"><h1>مصروفي</h1><small>دخلك · مصاريفك · ديونك · مواعيدك</small></div>
-    </div>
-    <div class="date-chip" id="todayDate">—</div>
-  </div>
-  <div class="statusbar">
-    <span>المتبقي لك: <b id="sLeftBar">0 درهم</b></span>
-    <span class="sb-sep"></span>
-    <span>مصروفك اليومي: <b id="dailyBar">—</b> درهم</span>
-  </div>
+<header class="navbar" id="navbar">
+  <button class="nav-back" id="navBack" onclick="App.goBack()" style="display:none"><svg class="ic"><use href="#i-chev"/></svg><span id="navBackLabel">رجوع</span></button>
+  <div class="nav-title" id="navTitle">مصروفي</div>
+  <button class="nav-add" onclick="App.openSheet()" aria-label="مصروف سريع"><svg class="ic"><use href="#i-plus"/></svg></button>
 </header>
 
-<div class="wrap">
+<div class="wrap" id="wrap">
 
   <div class="tab-page active" id="page-home">
+  <h1 class="large-title">مصروفي</h1>
+  <p class="lt-sub" id="todayDate">—</p>
+  <div class="status-row">
+    <div class="status-cell"><span>المتبقي لك</span><b id="sLeftBar">0 درهم</b></div>
+    <div class="status-cell"><span>مصروفك اليومي</span><b><span id="dailyBar">—</span> درهم</b></div>
+  </div>
 
-  <!-- البطل: حلقة المصروف اليومي + المتبقي لك -->
+  <!-- بطاقة المحفظة -->
   <div class="hero" onclick="App.go('summary')">
-    <div class="hero-ring">
-      <div class="ring" id="ringBox">
-        <div class="ring-center">
-          <div class="ring-num" id="daily">—</div>
-          <div class="ring-unit">درهم / يوم</div>
-        </div>
-      </div>
-      <div class="ring-cap">مخصوم من دخلك <b id="spentPct">0%</b></div>
+    <div class="hero-top">
+      <span class="hero-brand"><svg class="ic"><use href="#i-trophy"/></svg> مصروفي</span>
+      <span class="hero-chip"></span>
     </div>
-    <div class="hero-main">
-      <div class="sum-label">المتبقي لك</div>
-      <div class="sum-value" id="sumLeft">0 درهم</div>
-      <div class="sum-status" id="sumStatus"></div>
-      <div class="sum-sub" id="sumLeftSub">—</div>
-      <div class="hero-sub" id="heroSub">أدخل راتبك ويوم استلامه في تبويب الدخل</div>
-      <button class="btn small sum-btn" id="sumGotBtn" onclick="event.stopPropagation();App.toggleSalaryGot()" style="display:none">استلمت الراتب ✓</button>
-      <div class="sum-hint">اضغط لعرض الحساب الكامل ←</div>
+    <div class="hero-body">
+      <div class="hero-main">
+        <div class="sum-label">المتبقي لك</div>
+        <div class="sum-value" id="sumLeft">0 درهم</div>
+        <div class="sum-status" id="sumStatus"></div>
+        <div class="sum-sub" id="sumLeftSub">—</div>
+        <div class="hero-sub" id="heroSub">أدخل راتبك ويوم استلامه في تبويب الدخل</div>
+        <button class="btn small sum-btn" id="sumGotBtn" onclick="event.stopPropagation();App.toggleSalaryGot()" style="display:none">استلمت الراتب ✓</button>
+        <div class="sum-hint">اضغط لعرض الحساب الكامل</div>
+      </div>
+      <div class="hero-ring">
+        <div class="ring" id="ringBox">
+          <div class="ring-center">
+            <div class="ring-num" id="daily">—</div>
+            <div class="ring-unit">درهم / يوم</div>
+          </div>
+        </div>
+        <div class="ring-cap">مخصوم من دخلك <b id="spentPct">0٪</b></div>
+      </div>
     </div>
   </div>
 
   <!-- أفعال سريعة -->
   <div class="actions">
     <button class="action" onclick="App.openSheet()"><span class="action-ic gold"><svg class="ic"><use href="#i-plus"/></svg></span><span>مصروف سريع</span></button>
-    <button class="action" onclick="App.go('income')"><span class="action-ic"><svg class="ic"><use href="#i-car"/></svg></span><span>دخل inDrive</span></button>
-    <button class="action" onclick="App.go('debts')"><span class="action-ic"><svg class="ic"><use href="#i-trend"/></svg></span><span>دفعة دين</span></button>
-    <button class="action" onclick="App.go('history')"><span class="action-ic"><svg class="ic"><use href="#i-list"/></svg></span><span>السجل</span></button>
+    <button class="action" onclick="App.go('income')"><span class="action-ic blue"><svg class="ic"><use href="#i-car"/></svg></span><span>دخل inDrive</span></button>
+    <button class="action" onclick="App.go('debts')"><span class="action-ic red"><svg class="ic"><use href="#i-trend"/></svg></span><span>دفعة دين</span></button>
+    <button class="action" onclick="App.go('history')"><span class="action-ic purple"><svg class="ic"><use href="#i-list"/></svg></span><span>السجل</span></button>
   </div>
 
   <!-- مصروف اليوم + أقرب التزام -->
@@ -114,22 +122,24 @@
   <div id="alertsBox"></div>
 
   <!-- متابعة اليوم -->
-  <section class="card">
-    <div class="sec-head"><h2>متابعة اليوم</h2>
-      <span class="ico"><svg class="ic"><use href="#i-check"/></svg></span>
-    </div>
-    <p class="sec-sub">ما عليك اليوم من خطتك — اضغط لتعليم ما أنجزته.</p>
-    <div id="todayFollow"></div>
-  </section>
+  <div class="group">
+    <div class="group-head">متابعة اليوم</div>
+    <section class="card">
+      <p class="sec-sub">ما عليك اليوم من خطتك — اضغط لتعليم ما أنجزته.</p>
+      <div id="todayFollow"></div>
+    </section>
+  </div>
 
   <div class="resetrow">
-    <button class="btn ghost" onclick="App.resetAll()"><svg class="ic"><use href="#i-trash"/></svg> مسح كل شيء والبدء من صفر</button>
+    <button class="btn plain danger" onclick="App.resetAll()">مسح كل شيء والبدء من صفر</button>
     <span>يُحفظ كل شيء تلقائياً على جهازك.</span>
   </div>
-  <footer>مصروفي v12.2 — يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
+  <footer>مصروفي v13 — يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
   </div>
 
   <div class="tab-page" id="page-plan">
+  <h1 class="large-title">خطتي</h1>
+  <p class="lt-sub">دورتك في نظرة واحدة</p>
   <!-- مؤشرات الدورة -->
   <div class="stat-grid">
     <div class="stat"><span class="stat-l">المتبقي لك</span><b id="sLeftHero">0 درهم</b></div>
@@ -144,271 +154,274 @@
   </div>
 
   <!-- أين يذهب دخلك؟ -->
-  <section class="card">
-    <div class="sec-head"><h2>أين يذهب دخلك؟</h2>
-      <span class="ico"><svg class="ic"><use href="#i-chart"/></svg></span>
-    </div>
-    <p class="sec-sub">توزيع دخلك الكلي على الالتزامات — وما يبقى حراً لك.</p>
-    <div class="alloc-bar" id="allocBar"></div>
-    <div class="alloc-legend" id="allocLegend"></div>
-  </section>
+  <div class="group">
+    <div class="group-head">أين يذهب دخلك؟</div>
+    <section class="card">
+      <p class="sec-sub">توزيع دخلك الكلي على الالتزامات — وما يبقى حراً لك.</p>
+      <div class="alloc-bar" id="allocBar"></div>
+      <div class="alloc-legend" id="allocLegend"></div>
+    </section>
+  </div>
 
   <!-- الخطة -->
-  <section class="card">
-    <div class="sec-head"><h2>خطتي الشهرية</h2>
-      <span class="ico"><svg class="ic"><use href="#i-target"/></svg></span>
-    </div>
-    <p class="sec-sub">ضع خطتك مرة واحدة هنا، ثم اتبعها كل شهر. زر «شهر جديد» يعيد المتابعة من صفر دون أن يمسح الخطة.</p>
-    <div id="planBody"></div>
-    <div style="margin-top:16px"><button class="btn" onclick="App.newMonth()">شهر جديد — إعادة المتابعة من صفر</button></div>
-    <p class="note">شهر جديد يعيد: المصاريف الشهرية تصبح غير مدفوعة، مصاريف «مرة واحدة» تُحذف، دخل inDrive يُمسح. الديون والاحتياطي والخطة تبقى كما هي، واستلام الراتب والتسبيق يُتتبَّعان بتاريخهما فتنتقل الدورة تلقائياً عند حلول يوم الراتب.</p>
-  </section>
-  <div style="margin:2px 0 14px"><button class="btn ghost" onclick="App.go('summary')" style="width:100%;justify-content:center">الحساب النهائي — كيف أمرّر شهري؟</button></div>
+  <div class="group">
+    <div class="group-head">خطتي الشهرية</div>
+    <section class="card">
+      <p class="sec-sub">ضع خطتك مرة واحدة هنا، ثم اتبعها كل شهر. زر «شهر جديد» يعيد المتابعة من صفر دون أن يمسح الخطة.</p>
+      <div id="planBody"></div>
+      <div style="margin-top:16px"><button class="btn" onclick="App.newMonth()">شهر جديد — إعادة المتابعة من صفر</button></div>
+    </section>
+    <p class="group-foot">شهر جديد يعيد: المصاريف الشهرية تصبح غير مدفوعة، مصاريف «مرة واحدة» تُحذف، دخل inDrive يُمسح. الديون والاحتياطي والخطة تبقى كما هي، واستلام الراتب والتسبيق يُتتبَّعان بتاريخهما فتنتقل الدورة تلقائياً عند حلول يوم الراتب.</p>
+  </div>
+  <div style="margin:2px 0 14px"><button class="btn gray" onclick="App.go('summary')" style="width:100%;justify-content:center">الحساب النهائي — كيف أمرّر شهري؟</button></div>
   </div>
 
   <div class="tab-page" id="page-income">
+  <h1 class="large-title">الدخل</h1>
+  <p class="lt-sub">راتبك ودورتك واحتياطيّك</p>
   <!-- حالة الدورة -->
-  <section class="card">
-    <div class="sec-head"><h2>حالة دورتك</h2>
-      <span class="ico"><svg class="ic"><use href="#i-calendar"/></svg></span>
-    </div>
-    <p class="sec-sub" id="cycleRange">—</p>
-    <div class="cycle-line">
-      <div class="cycle-text" id="cycleSalStatus">—</div>
-      <button class="btn small" id="salaryGotBtn" onclick="App.toggleSalaryGot()">استلمت الراتب</button>
-    </div>
-    <div class="cycle-line">
-      <div class="cycle-text" id="cycleAvStatus">—</div>
-      <button class="btn small ghost" id="avanceGotBtn" onclick="App.toggleAvanceGot()">أخذت التسبيق</button>
-    </div>
-    <div class="bar" style="margin-top:12px"><i id="cycleBar" style="width:0%"></i></div>
-    <div class="kv"><span>تقدّم الدورة</span><b id="cycleDaysText">—</b></div>
-    <div class="how" id="dailyMath" style="margin-top:12px">—</div>
-  </section>
+  <div class="group">
+    <div class="group-head">حالة دورتك</div>
+    <section class="card">
+      <p class="sec-sub" id="cycleRange">—</p>
+      <div class="cycle-line">
+        <div class="cycle-text" id="cycleSalStatus">—</div>
+        <button class="btn small" id="salaryGotBtn" onclick="App.toggleSalaryGot()">استلمت الراتب</button>
+      </div>
+      <div class="cycle-line">
+        <div class="cycle-text" id="cycleAvStatus">—</div>
+        <button class="btn small gray" id="avanceGotBtn" onclick="App.toggleAvanceGot()">أخذت التسبيق</button>
+      </div>
+      <div class="bar" style="margin-top:12px"><i id="cycleBar" style="width:0%"></i></div>
+      <div class="kv"><span>تقدّم الدورة</span><b id="cycleDaysText">—</b></div>
+      <div class="how" id="dailyMath" style="margin-top:12px">—</div>
+    </section>
+  </div>
 
   <!-- 01 Income -->
-  <section class="card">
-    <div class="sec-head"><h2>الدخل الشهري</h2>
-      <span class="ico"><svg class="ic"><use href="#i-banknote"/></svg></span>
-    </div>
-    <p class="sec-sub">راتبك الأساسي، والتسبيق الذي تأخذه وسط الشهر.</p>
-    <div class="row">
-      <div class="field"><label>الراتب الشهري (درهم)</label><input id="salary" type="number" min="0" inputmode="decimal" placeholder="مثال: 3000"></div>
-      <div class="field"><label>يوم استلام الراتب (1-31)</label><input id="payday" type="number" min="1" max="31" inputmode="decimal" placeholder="مثال: 30"></div>
-    </div>
-    <div class="row">
-      <div class="field"><label>تسبيق وسط الشهر (درهم)</label><input id="avance" type="number" min="0" inputmode="decimal" placeholder="0"></div>
-      <div class="field"><label>يوم التسبيق (1-31)</label><input id="avanceDay" type="number" min="1" max="31" inputmode="decimal" placeholder="15"></div>
-    </div>
-    <div class="field"><label>خصومات الشهر (أيام غياب أو غيرها — درهم)</label><input id="deductions" type="number" min="0" inputmode="decimal" placeholder="0"></div>
-    <div class="ledger">
-      <div class="kv"><span>الراتب الشهري</span><b id="ledSalary">0 درهم</b></div>
-      <div class="kv"><span>− الخصومات</span><b class="neg" id="ledDed">− 0 درهم</b></div>
-      <div class="kv"><span>= الصافي الشهري</span><b id="ledNet">0 درهم</b></div>
-      <div class="kv"><span>دفعة يوم الراتب <small id="ledNetPayNote">(التسبيق لم يُؤخذ بعد)</small></span><b id="netPay">0 درهم</b></div>
-      <div class="kv"><span>+ دخل inDrive</span><b id="ledIndrive">0 درهم</b></div>
-      <div class="kv total"><span>الدخل الكلي</span><b id="ledTotal">0 درهم</b></div>
-    </div>
-    <div class="how"><b>كيف يُحسب مصروفك اليومي؟</b><br>مصروفك اليومي = المتبقي بعد كل شيء ÷ أيام الدورة المتبقية (من اليوم حتى الراتب التالي). التسبيق <b>ليس دخلاً إضافياً ولا مصروفاً</b> — هو جزء من راتبك تستلمه مبكراً، لذلك لا يغيّر مصروفك اليومي، بل يغيّر متى يصل المال إلى يدك. الخصومات تُنقص من دخلك قبل كل حساب. وفرّق بين رقمين: <b>«المتاح الآن»</b> = ما استلمته فعلاً في هذه الدورة − ما دفعته فعلاً، أما <b>«المتبقي لك»</b> فهو تقدير الدورة كاملة بعد كل الالتزامات.</div>
-  </section>
+  <div class="group">
+    <div class="group-head">الدخل الشهري</div>
+    <section class="card">
+      <p class="sec-sub">راتبك الأساسي، والتسبيق الذي تأخذه وسط الشهر.</p>
+      <div class="form-row"><label>الراتب الشهري</label><input id="salary" type="number" min="0" inputmode="decimal" placeholder="3000"><span class="unit">درهم</span></div>
+      <div class="form-row"><label>يوم استلام الراتب</label><input id="payday" type="number" min="1" max="31" inputmode="decimal" placeholder="30"><span class="unit">1-31</span></div>
+      <div class="form-row"><label>تسبيق وسط الشهر</label><input id="avance" type="number" min="0" inputmode="decimal" placeholder="0"><span class="unit">درهم</span></div>
+      <div class="form-row"><label>يوم التسبيق</label><input id="avanceDay" type="number" min="1" max="31" inputmode="decimal" placeholder="15"><span class="unit">1-31</span></div>
+      <div class="form-row"><label>خصومات الشهر</label><input id="deductions" type="number" min="0" inputmode="decimal" placeholder="0"><span class="unit">درهم</span></div>
+      <div class="ledger">
+        <div class="kv"><span>الراتب الشهري</span><b id="ledSalary">0 درهم</b></div>
+        <div class="kv"><span>− الخصومات</span><b class="neg" id="ledDed">− 0 درهم</b></div>
+        <div class="kv"><span>= الصافي الشهري</span><b id="ledNet">0 درهم</b></div>
+        <div class="kv"><span>دفعة يوم الراتب <small id="ledNetPayNote">(التسبيق لم يُؤخذ بعد)</small></span><b id="netPay">0 درهم</b></div>
+        <div class="kv"><span>+ دخل inDrive</span><b id="ledIndrive">0 درهم</b></div>
+        <div class="kv total"><span>الدخل الكلي</span><b id="ledTotal">0 درهم</b></div>
+      </div>
+      <div class="how"><b>كيف يُحسب مصروفك اليومي؟</b><br>مصروفك اليومي = المتبقي بعد كل شيء ÷ أيام الدورة المتبقية (من اليوم حتى الراتب التالي). التسبيق <b>ليس دخلاً إضافياً ولا مصروفاً</b> — هو جزء من راتبك تستلمه مبكراً، لذلك لا يغيّر مصروفك اليومي، بل يغيّر متى يصل المال إلى يدك. الخصومات تُنقص من دخلك قبل كل حساب. وفرّق بين رقمين: <b>«المتاح الآن»</b> = ما استلمته فعلاً في هذه الدورة − ما دفعته فعلاً، أما <b>«المتبقي لك»</b> فهو تقدير الدورة كاملة بعد كل الالتزامات.</div>
+    </section>
+  </div>
 
   <!-- 02 inDrive -->
-  <section class="card">
-    <div class="sec-head"><h2>دخل inDrive</h2>
-      <span class="ico"><svg class="ic"><use href="#i-car"/></svg></span>
-    </div>
-    <p class="sec-sub">دخل مساعد فقط — هدفه أن يساعدك على الاكتفاء، بلا ضغط. سجّل كل مبلغ يدخل لك منه.</p>
-    <div id="indriveList"></div>
-    <div class="addform">
-      <input id="indAmount" class="n" type="number" min="0" inputmode="decimal" placeholder="المبلغ">
-      <input id="indLabel" placeholder="ملاحظة/سبب (اختياري)">
-      <button class="btn" onclick="App.addIndrive()"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
-    </div>
-    <div style="margin-top:14px"><div class="kv"><span>مجموع دخل inDrive هذا الشهر</span><b id="indriveTotal">0 درهم</b></div></div>
-  </section>
+  <div class="group">
+    <div class="group-head">دخل inDrive</div>
+    <section class="card">
+      <p class="sec-sub">دخل مساعد فقط — هدفه أن يساعدك على الاكتفاء، بلا ضغط. سجّل كل مبلغ يدخل لك منه.</p>
+      <div id="indriveList"></div>
+      <div class="addform">
+        <input id="indAmount" class="n" type="number" min="0" inputmode="decimal" placeholder="المبلغ">
+        <input id="indLabel" placeholder="ملاحظة/سبب (اختياري)">
+        <button class="btn" onclick="App.addIndrive()"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
+      </div>
+      <div style="margin-top:14px"><div class="kv"><span>مجموع دخل inDrive هذا الشهر</span><b id="indriveTotal">0 درهم</b></div></div>
+    </section>
+  </div>
 
     <!-- 06 Reserve -->
-  <section class="card">
-    <div class="sec-head"><h2>الاحتياطي</h2>
-      <span class="ico"><svg class="ic"><use href="#i-shield"/></svg></span>
-    </div>
-    <p class="sec-sub">مال محفوظ لا يُمسّ إلا للضرورة — وجوده هو ما يجعلك لا تحتاج التسبيق بعد اليوم.</p>
-    <div class="row">
-      <div class="field"><label>هدف الاحتياطي (درهم)</label><input id="resTarget" type="number" min="0" inputmode="decimal" placeholder="مثال: 1000"></div>
-      <div class="field"><label>ادخار هذا الشهر (درهم)</label><input id="resMonthly" type="number" min="0" inputmode="decimal" placeholder="0"></div>
-    </div>
-    <div class="kv"><span>المبلغ المدّخر حتى الآن</span><b id="resSavedNow">0 درهم</b></div>
-    <div class="addform">
-      <input id="resMoveAmt" class="n" type="number" min="0" inputmode="decimal" placeholder="المبلغ">
-      <input id="resMoveReason" placeholder="السبب (إلزامي عند السحب)">
-      <button class="btn" onclick="App.resDeposit()">+ إيداع</button>
-      <button class="btn ghost" onclick="App.resWithdraw()">− سحب</button>
-    </div>
-    <div id="resMoves" style="margin-top:12px"></div>
-    <div class="bar"><i id="resBar" style="width:0%"></i></div>
-    <div class="kv"><span>تقدّم الاحتياطي</span><b id="resPct">0%</b></div>
-  </section>
+  <div class="group">
+    <div class="group-head">الاحتياطي</div>
+    <section class="card">
+      <p class="sec-sub">مال محفوظ لا يُمسّ إلا للضرورة — وجوده هو ما يجعلك لا تحتاج التسبيق بعد اليوم.</p>
+      <div class="form-row"><label>هدف الاحتياطي</label><input id="resTarget" type="number" min="0" inputmode="decimal" placeholder="1000"><span class="unit">درهم</span></div>
+      <div class="form-row"><label>ادخار هذا الشهر</label><input id="resMonthly" type="number" min="0" inputmode="decimal" placeholder="0"><span class="unit">درهم</span></div>
+      <div class="kv"><span>المبلغ المدّخر حتى الآن</span><b id="resSavedNow">0 درهم</b></div>
+      <div class="addform">
+        <input id="resMoveAmt" class="n" type="number" min="0" inputmode="decimal" placeholder="المبلغ">
+        <input id="resMoveReason" placeholder="السبب (إلزامي عند السحب)">
+        <button class="btn" onclick="App.resDeposit()">+ إيداع</button>
+        <button class="btn gray" onclick="App.resWithdraw()">− سحب</button>
+      </div>
+      <div id="resMoves" style="margin-top:12px"></div>
+      <div class="bar"><i id="resBar" style="width:0%"></i></div>
+      <div class="kv"><span>تقدّم الاحتياطي</span><b id="resPct">0٪</b></div>
+    </section>
+  </div>
 </div>
 
   <div class="tab-page" id="page-needs">
+  <h1 class="large-title">المصاريف</h1>
+  <p class="lt-sub">احتياجاتك — ضروري أولاً، ثم ثانوي</p>
   <!-- 03 Needs -->
-  <section class="card">
-    <div class="sec-head"><h2>المصاريف والاحتياجات</h2>
-      <span class="ico"><svg class="ic"><use href="#i-receipt"/></svg></span>
-    </div>
-    <p class="sec-sub">كل مصروف يخرج منك — صنّفه ضروري أو ثانوي، وعلّم ما دفعته. الخلط بينهما هو ما يصنع العجز.</p>
-    <div id="needsList"></div>
-    <div class="addform">
-      <input id="needName" placeholder="اسم المصروف (مثال: بنزين)">
-      <input id="needAmt" class="n" type="number" min="0" inputmode="decimal" placeholder="المبلغ">
-      <select id="needKind"><option value="ضروري">ضروري</option><option value="ثانوي">ثانوي</option></select>
-      <select id="needRec"><option value="monthly">شهري</option><option value="once">مرة واحدة</option></select>
-      <input id="needNote" placeholder="ملاحظة/سبب (اختياري)" style="flex-basis:100%">
-      <button class="btn" onclick="App.addNeed()"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
-    </div>
-    <div class="quick" id="needQuick"></div>
-    <div class="ledger">
-      <div class="kv"><span>الضروري (متبقٍّ)</span><b id="needsEss">0 درهم</b></div>
-      <div class="kv"><span>الثانوي (متبقٍّ)</span><b id="needsSec">0 درهم</b></div>
-      <div class="kv total"><span>مجموع الاحتياجات المتبقية</span><b id="needsLeft">0 درهم</b></div>
-    </div>
-    <p class="note" id="needsNote"></p>
-  </section>
+  <div class="group">
+    <div class="group-head">المصاريف والاحتياجات</div>
+    <section class="card">
+      <p class="sec-sub">كل مصروف يخرج منك — صنّفه ضروري أو ثانوي، وعلّم ما دفعته. الخلط بينهما هو ما يصنع العجز.</p>
+      <div id="needsList"></div>
+      <div class="addform">
+        <input id="needName" placeholder="اسم المصروف (مثال: بنزين)">
+        <input id="needAmt" class="n" type="number" min="0" inputmode="decimal" placeholder="المبلغ">
+        <div class="seg" role="tablist" aria-label="نوع المصروف">
+          <button class="seg-btn active" onclick="App.setSeg(this,'needKind','ضروري')">ضروري</button>
+          <button class="seg-btn" onclick="App.setSeg(this,'needKind','ثانوي')">ثانوي</button>
+        </div>
+        <input type="hidden" id="needKind" value="ضروري">
+        <div class="seg" role="tablist" aria-label="تكرار المصروف">
+          <button class="seg-btn active" onclick="App.setSeg(this,'needRec','monthly')">شهري</button>
+          <button class="seg-btn" onclick="App.setSeg(this,'needRec','once')">مرة واحدة</button>
+        </div>
+        <input type="hidden" id="needRec" value="monthly">
+        <input id="needNote" placeholder="ملاحظة/سبب (اختياري)" style="flex-basis:100%">
+        <button class="btn" onclick="App.addNeed()"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
+      </div>
+      <div class="quick" id="needQuick"></div>
+      <div class="ledger">
+        <div class="kv"><span>الضروري (متبقٍّ)</span><b id="needsEss">0 درهم</b></div>
+        <div class="kv"><span>الثانوي (متبقٍّ)</span><b id="needsSec">0 درهم</b></div>
+        <div class="kv total"><span>مجموع الاحتياجات المتبقية</span><b id="needsLeft">0 درهم</b></div>
+      </div>
+      <p class="note" id="needsNote"></p>
+    </section>
+  </div>
 
   </div>
 
   <div class="tab-page" id="page-debts">
+  <h1 class="large-title">الديون</h1>
+  <p class="lt-sub">ما عليك وما لك — بأقساط واضحة</p>
   <!-- 04 Debts -->
-  <section class="card">
-    <div class="sec-head"><h2>الديون والسلف</h2>
-      <span class="ico"><svg class="ic"><use href="#i-trend"/></svg></span>
-    </div>
-    <p class="sec-sub">ديون عليك — وديون لك عند الآخرين. كل دين له قسط شهري وتقدّم واضح.</p>
-    <h3 class="sub-h">ديون عليّ</h3>
-    <div id="debtsOutList"></div>
-    <div class="addform">
-      <input id="debtName" placeholder="لمن؟">
-      <input id="debtTotal" class="n" type="number" min="0" inputmode="decimal" placeholder="المجموع">
-      <input id="debtMonthly" class="n" type="number" min="0" inputmode="decimal" placeholder="القسط الشهري">
-      <input id="debtDue" class="n" type="number" min="1" max="31" inputmode="decimal" placeholder="يوم الاستحقاق">
-      <button class="btn" onclick="App.addDebtOut()"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
-    </div>
-    <h3 class="sub-h">ديون لي عند الآخرين</h3>
-    <div id="debtsInList"></div>
-    <div class="addform">
-      <input id="dinName" placeholder="من؟">
-      <input id="dinAmt" class="n" type="number" min="0" inputmode="decimal" placeholder="المبلغ">
-      <input id="dinDate" placeholder="متى يرجّعها؟">
-      <button class="btn" onclick="App.addDebtIn()"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
-    </div>
-    <div class="ledger">
-      <div class="kv"><span>مجموع ما عليك من ديون</span><b id="debtsOutTotal">0 درهم</b></div>
-      <div class="kv"><span>أقساط الديون الشهرية</span><b id="debtsMonthly">0 درهم</b></div>
-      <div class="kv"><span>مجموع ما لك عند الآخرين</span><b id="debtsInTotal">0 درهم</b></div>
-    </div>
-  </section>
+  <div class="group">
+    <div class="group-head">الديون والسلف</div>
+    <section class="card">
+      <p class="sec-sub">ديون عليك — وديون لك عند الآخرين. كل دين له قسط شهري وتقدّم واضح.</p>
+      <h3 class="sub-h">ديون عليّ</h3>
+      <div id="debtsOutList"></div>
+      <div class="addform">
+        <input id="debtName" placeholder="لمن؟">
+        <input id="debtTotal" class="n" type="number" min="0" inputmode="decimal" placeholder="المجموع">
+        <input id="debtMonthly" class="n" type="number" min="0" inputmode="decimal" placeholder="القسط الشهري">
+        <input id="debtDue" class="n" type="number" min="1" max="31" inputmode="decimal" placeholder="يوم الاستحقاق">
+        <button class="btn" onclick="App.addDebtOut()"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
+      </div>
+      <h3 class="sub-h">ديون لي عند الآخرين</h3>
+      <div id="debtsInList"></div>
+      <div class="addform">
+        <input id="dinName" placeholder="من؟">
+        <input id="dinAmt" class="n" type="number" min="0" inputmode="decimal" placeholder="المبلغ">
+        <input id="dinDate" placeholder="متى يرجّعها؟">
+        <button class="btn" onclick="App.addDebtIn()"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
+      </div>
+      <div class="ledger">
+        <div class="kv"><span>مجموع ما عليك من ديون</span><b id="debtsOutTotal">0 درهم</b></div>
+        <div class="kv"><span>أقساط الديون الشهرية</span><b id="debtsMonthly">0 درهم</b></div>
+        <div class="kv"><span>مجموع ما لك عند الآخرين</span><b id="debtsInTotal">0 درهم</b></div>
+      </div>
+    </section>
+  </div>
 
   <!-- 05 Parents -->
-  <section class="card">
-    <div class="sec-head"><h2>حصة الوالدين</h2>
-      <span class="ico"><svg class="ic"><use href="#i-users"/></svg></span>
-    </div>
-    <p class="sec-sub">حصة شهرية تعطيها لوالديك — رمزية، لكي يُقال إنك تعطيهم، حتى وهم مكتفون.</p>
-    <div class="field"><label>الحصة الشهرية للوالدين (درهم)</label><input id="parents" type="number" min="0" inputmode="decimal" placeholder="0"></div>
-    <p class="note">اقتراح: ابدأ بمبلغ صغير ثابت (مثلاً 200 درهم) وزده بعد الخروج من الأزمة. هذه حصة هدية، وليست تسديد دين.</p>
-  </section>
+  <div class="group">
+    <div class="group-head">حصة الوالدين</div>
+    <section class="card">
+      <p class="sec-sub">حصة شهرية تعطيها لوالديك — رمزية، لكي يُقال إنك تعطيهم، حتى وهم مكتفون.</p>
+      <div class="form-row"><label>الحصة الشهرية</label><input id="parents" type="number" min="0" inputmode="decimal" placeholder="0"><span class="unit">درهم</span></div>
+    </section>
+    <p class="group-foot">اقتراح: ابدأ بمبلغ صغير ثابت (مثلاً 200 درهم) وزده بعد الخروج من الأزمة. هذه حصة هدية، وليست تسديد دين.</p>
+  </div>
 
     <!-- 07 Plan -->
-  <section class="card">
-    <div class="sec-head"><h2>خطة الخروج من الأزمة</h2>
-      <span class="ico"><svg class="ic"><use href="#i-target"/></svg></span>
-    </div>
-    <p class="sec-sub">مرحلتان: الخروج من الأزمة أولاً، ثم الاكتفاء بعدها.</p>
-    <div class="phase" id="phase1">
-      <h3>المرحلة 1 — الخروج من الأزمة</h3>
-      <p id="phase1Text">لا ديون مسجلة.</p>
-    </div>
-    <div class="phase" id="phase2">
-      <h3>المرحلة 2 — ما بعد الأزمة: الاكتفاء</h3>
-      <p id="phase2Text">بعد تسديد الديون، يتحرر مبلغ شهري يذهب للاحتياطي.</p>
-    </div>
-  </section>
+  <div class="group">
+    <div class="group-head">خطة الخروج من الأزمة</div>
+    <section class="card">
+      <p class="sec-sub">مرحلتان: الخروج من الأزمة أولاً، ثم الاكتفاء بعدها.</p>
+      <div class="phase" id="phase1">
+        <h3>المرحلة 1 — الخروج من الأزمة</h3>
+        <p id="phase1Text">لا ديون مسجلة.</p>
+      </div>
+      <div class="phase" id="phase2">
+        <h3>المرحلة 2 — ما بعد الأزمة: الاكتفاء</h3>
+        <p id="phase2Text">بعد تسديد الديون، يتحرر مبلغ شهري يذهب للاحتياطي.</p>
+      </div>
+    </section>
+  </div>
 </div>
 
   <div class="tab-page" id="page-schedule">
+  <h1 class="large-title">المواعيد</h1>
+  <p class="lt-sub">نومك وعملك وأسبوعك</p>
   <!-- 08 Schedule: اليوم -->
   <section class="card today-card" id="todayCard"></section>
 
   <!-- 08b أوقاتي -->
-  <section class="card">
-    <div class="sec-head"><h2>أوقاتي</h2>
-      <span class="ico"><svg class="ic"><use href="#i-clock"/></svg></span>
-    </div>
-    <p class="sec-sub">نومك وعملك — اكتب الأوقات بصيغة 24 ساعة (مثال: 22:00). المدة تُحسب تلقائياً.</p>
-    <div class="time-block">
-      <div class="time-head"><svg class="ic"><use href="#i-moon"/></svg><span>النوم</span><span class="dur" id="sleepDur">—</span></div>
-      <div class="row">
-        <div class="field"><label>النوم من</label><input id="sleepFrom" class="time-txt" type="text" inputmode="decimal" placeholder="22:00" maxlength="5"></div>
-        <div class="field"><label>النوم إلى</label><input id="sleepTo" class="time-txt" type="text" inputmode="decimal" placeholder="07:00" maxlength="5"></div>
+  <div class="group">
+    <div class="group-head">أوقاتي</div>
+    <section class="card">
+      <p class="sec-sub">نومك وعملك — اكتب الأوقات بصيغة 24 ساعة (مثال: 22:00). المدة تُحسب تلقائياً.</p>
+      <div class="time-block">
+        <div class="time-head"><span class="t-ic purple"><svg class="ic"><use href="#i-moon"/></svg></span><span>النوم</span><span class="dur" id="sleepDur">—</span></div>
+        <div class="form-row"><label>النوم من</label><input id="sleepFrom" class="time-txt" type="text" inputmode="decimal" placeholder="22:00" maxlength="5"></div>
+        <div class="form-row"><label>النوم إلى</label><input id="sleepTo" class="time-txt" type="text" inputmode="decimal" placeholder="07:00" maxlength="5"></div>
       </div>
-    </div>
-    <div class="time-block">
-      <div class="time-head"><svg class="ic"><use href="#i-briefcase"/></svg><span>العمل</span><span class="dur" id="workDur">—</span></div>
-      <div class="row">
-        <div class="field"><label>العمل من</label><input id="workFrom" class="time-txt" type="text" inputmode="decimal" placeholder="07:00" maxlength="5"></div>
-        <div class="field"><label>العمل إلى</label><input id="workTo" class="time-txt" type="text" inputmode="decimal" placeholder="16:00" maxlength="5"></div>
+      <div class="time-block">
+        <div class="time-head"><span class="t-ic blue"><svg class="ic"><use href="#i-briefcase"/></svg></span><span>العمل</span><span class="dur" id="workDur">—</span></div>
+        <div class="form-row"><label>العمل من</label><input id="workFrom" class="time-txt" type="text" inputmode="decimal" placeholder="07:00" maxlength="5"></div>
+        <div class="form-row"><label>العمل إلى</label><input id="workTo" class="time-txt" type="text" inputmode="decimal" placeholder="16:00" maxlength="5"></div>
       </div>
-    </div>
-    <div class="time-block">
-      <div class="time-head"><svg class="ic"><use href="#i-sun"/></svg><span>اليوم المتأخر</span><span class="dur" id="lateDur">—</span></div>
-      <div class="field"><label>اليوم المتأخر (3م – 11م)</label><select id="lateDay"><option value="">— لا يوجد —</option></select></div>
-      <div class="row">
-        <div class="field"><label>من</label><input id="lateFrom" class="time-txt" type="text" inputmode="decimal" placeholder="15:00" maxlength="5" value="15:00"></div>
-        <div class="field"><label>إلى</label><input id="lateTo" class="time-txt" type="text" inputmode="decimal" placeholder="23:00" maxlength="5" value="23:00"></div>
+      <div class="time-block">
+        <div class="time-head"><span class="t-ic orange"><svg class="ic"><use href="#i-sun"/></svg></span><span>اليوم المتأخر</span><span class="dur" id="lateDur">—</span></div>
+        <div class="form-row"><label>اليوم المتأخر</label><select id="lateDay"><option value="">— لا يوجد —</option></select></div>
+        <div class="form-row"><label>من</label><input id="lateFrom" class="time-txt" type="text" inputmode="decimal" placeholder="15:00" maxlength="5" value="15:00"></div>
+        <div class="form-row"><label>إلى</label><input id="lateTo" class="time-txt" type="text" inputmode="decimal" placeholder="23:00" maxlength="5" value="23:00"></div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <!-- 08c أسبوعي -->
-  <section class="card">
-    <div class="sec-head"><h2>أسبوعي</h2>
-      <span class="ico"><svg class="ic"><use href="#i-calendar"/></svg></span>
-    </div>
-    <p class="sec-sub">اضغط على أي يوم لتفعيل ما فيه — اليوم الحالي مميّز بالذهب.</p>
-    <div id="weekGrid"></div>
-    <div class="week-sum" id="weekSummary"></div>
-  </section>
+  <div class="group">
+    <div class="group-head">أسبوعي</div>
+    <section class="card">
+      <p class="sec-sub">اضغط على أي يوم لتفعيل ما فيه — اليوم الحالي مميّز بالذهب.</p>
+      <div id="weekGrid"></div>
+      <div class="week-sum" id="weekSummary"></div>
+    </section>
+  </div>
   </div>
   <div class="tab-page" id="page-summary">
+  <h1 class="large-title">الخلاصة</h1>
+  <p class="lt-sub">كيف أمرّر شهري؟</p>
   <!-- 09 Summary -->
-  <section class="card statement">
-    <div class="sec-head"><h2>الخلاصة: كيف أمرّر شهري؟</h2>
-      <span class="ico"><svg class="ic"><use href="#i-chart"/></svg></span>
-    </div>
-    <p class="sec-sub">الحساب النهائي — يتحدث تلقائياً مع كل تغيير.</p>
-    <div class="kv"><span>الدخل الكلي (راتب + inDrive)</span><b id="sTotalIncome">0 درهم</b></div>
-    <div class="kv"><span>− الخصومات</span><b class="neg" id="sDed">0 درهم</b></div>
-    <div class="kv"><span>− الاحتياجات (المخطط لها)</span><b class="neg" id="sNeeds">0 درهم</b></div>
-    <div class="kv"><span>− أقساط الديون</span><b class="neg" id="sDebts">0 درهم</b></div>
-    <div class="kv"><span>− حصة الوالدين</span><b class="neg" id="sParents">0 درهم</b></div>
-    <div class="kv"><span>− ادخار الاحتياطي هذا الشهر</span><b class="neg" id="sReserve">0 درهم</b></div>
-    <div class="kv total"><span>المتبقي لك</span><b id="sLeft">0 درهم</b></div>
-    <div id="verdict"></div>
-    <p class="note">قاعدة ذهبية: الثانوي يُشترى فقط من المتبقي بعد الضروري — أما الاحتياطي فلا يُمسّ.</p>
-  </section>
-
-    <div style="margin-top:14px"><button class="btn ghost" onclick="App.goBack()">← رجوع</button></div>
+  <div class="group">
+    <section class="card statement">
+      <p class="sec-sub">الحساب النهائي — يتحدث تلقائياً مع كل تغيير.</p>
+      <div class="kv"><span>الدخل الكلي (راتب + inDrive)</span><b id="sTotalIncome">0 درهم</b></div>
+      <div class="kv"><span>− الخصومات</span><b class="neg" id="sDed">0 درهم</b></div>
+      <div class="kv"><span>− الاحتياجات (المخطط لها)</span><b class="neg" id="sNeeds">0 درهم</b></div>
+      <div class="kv"><span>− أقساط الديون</span><b class="neg" id="sDebts">0 درهم</b></div>
+      <div class="kv"><span>− حصة الوالدين</span><b class="neg" id="sParents">0 درهم</b></div>
+      <div class="kv"><span>− ادخار الاحتياطي هذا الشهر</span><b class="neg" id="sReserve">0 درهم</b></div>
+      <div class="kv total"><span>المتبقي لك</span><b id="sLeft">0 درهم</b></div>
+      <div id="verdict"></div>
+    </section>
+    <p class="group-foot">قاعدة ذهبية: الثانوي يُشترى فقط من المتبقي بعد الضروري — أما الاحتياطي فلا يُمسّ.</p>
+  </div>
   </div>
 
   <div class="tab-page" id="page-history">
-  <section class="card">
-    <div class="sec-head"><h2>سجل المعاملات</h2>
-      <span class="ico"><svg class="ic"><use href="#i-receipt"/></svg></span>
-    </div>
-    <p class="sec-sub">كل حركاتك المالية من الأحدث إلى الأقدم — عدّل أو احذف أي حركة وستُحدَّث كل الأرقام تلقائياً.</p>
-    <div style="margin-bottom:12px"><button class="btn ghost" onclick="App.go('home')">← رجوع للرئيسية</button></div>
-    <div id="txList"></div>
-  </section>
+  <h1 class="large-title">السجل</h1>
+  <p class="lt-sub">كل حركاتك المالية، من الأحدث إلى الأقدم</p>
+  <div class="group">
+    <section class="card">
+      <p class="sec-sub">عدّل أو احذف أي حركة وستُحدَّث كل الأرقام تلقائياً.</p>
+      <div id="txList"></div>
+    </section>
+  </div>
   </div>
 
 </div>
@@ -416,24 +429,27 @@
 <!-- ورقة مصروف سريع -->
 <div class="sheet-overlay" id="sheetOverlay" onclick="App.closeSheet()"></div>
 <div class="sheet" id="sheet" role="dialog" aria-label="مصروف سريع">
-  <div class="sheet-grip"></div>
+  <div class="sheet-grip" id="sheetGrip"></div>
   <div class="sheet-head"><h2>مصروف سريع</h2><button class="sheet-x" onclick="App.closeSheet()" aria-label="إغلاق">×</button></div>
   <p class="sheet-sub">سجّل ما صرفته الآن — يُخصم من متاحك فوراً.</p>
   <div class="addform sheet-form">
     <input id="quickAmt" class="n" type="number" min="0" inputmode="decimal" placeholder="المبلغ">
     <input id="quickName" placeholder="اسم المصروف (اختياري)">
-    <select id="quickKind"><option value="ضروري">ضروري</option><option value="ثانوي">ثانوي</option></select>
+    <div class="seg" role="tablist" aria-label="نوع المصروف">
+      <button class="seg-btn active" onclick="App.setSeg(this,'quickKind','ضروري')">ضروري</button>
+      <button class="seg-btn" onclick="App.setSeg(this,'quickKind','ثانوي')">ثانوي</button>
+    </div>
+    <input type="hidden" id="quickKind" value="ضروري">
     <button class="btn" onclick="App.quickAdd()">حفظ سريع</button>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
-<div class="bottomnav">
+<div class="tabbar">
   <nav>
     <button data-tab="home" class="active" onclick="App.go('home')"><svg class="ic"><use href="#i-home"/></svg><span>الرئيسية</span></button>
     <button data-tab="plan" onclick="App.go('plan')"><svg class="ic"><use href="#i-list"/></svg><span>خطتي</span></button>
     <button data-tab="income" onclick="App.go('income')"><svg class="ic"><use href="#i-wallet"/></svg><span>الدخل</span></button>
-    <button class="fab" onclick="App.openSheet()" aria-label="مصروف سريع"><svg class="ic"><use href="#i-plus"/></svg></button>
     <button data-tab="needs" onclick="App.go('needs')"><svg class="ic"><use href="#i-receipt"/></svg><span>المصاريف</span></button>
     <button data-tab="debts" onclick="App.go('debts')"><svg class="ic"><use href="#i-trend"/></svg><span>الديون</span></button>
     <button data-tab="schedule" onclick="App.go('schedule')"><svg class="ic"><use href="#i-calendar"/></svg><span>المواعيد</span></button>
