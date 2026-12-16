@@ -152,7 +152,7 @@ var App={
     render();
   },
   go:function(name){ showTab(name); },
-  goBack:function(){ if(window.history.length>1){ history.back(); } else { App.go('home'); } },
+  goBack:function(){ App.go(PREV_TAB||'home'); },
   resetAll:function(){ if(confirm("مسح كل شيء والبدء من صفر؟ ستفقد كل البيانات.")){ localStorage.removeItem(KEY); location.reload(); } }
 };
 ["salary","payday","avance","avanceDay","deductions","parents","resTarget","resMonthly"].forEach(function(id){
@@ -191,8 +191,11 @@ function normDateInput(v,fallback){ var s=String(v||"").trim(); var m=s.match(/^
 function tabFromHash(){ var h=(location.hash||"").replace("#",""); return TABS.indexOf(h)>=0?h:"home"; }
 var TAB_TITLES={home:"مصروفي",plan:"خطتي",income:"الدخل",needs:"المصاريف",debts:"الديون",schedule:"المواعيد",history:"السجل",summary:"الخلاصة"};
 var CURRENT_TAB="home";
+var PREV_TAB="home"; // الصفحة التي جئنا منها إلى صفحة فرعية (لزر الرجوع داخل التطبيق)
 function showTab(name){
   if(TABS.indexOf(name)<0) name="home";
+  var isSub=(name==="summary"||name==="history");
+  if(isSub&&CURRENT_TAB!==name&&CURRENT_TAB!=="summary"&&CURRENT_TAB!=="history") PREV_TAB=CURRENT_TAB;
   TABS.forEach(function(t){
     var p=document.getElementById("page-"+t);
     if(p) p.classList.toggle("active",t===name);
@@ -203,19 +206,22 @@ function showTab(name){
   var nt=$("navTitle"); if(nt) nt.textContent=TAB_TITLES[name]||"مصروفي";
   var nb=$("navBack");
   if(nb){
-    var isSub=(name==="summary"||name==="history");
     nb.style.display=isSub?"":"none";
-    var nl=$("navBackLabel"); if(nl) nl.textContent="رجوع";
+    var nl=$("navBackLabel"); if(nl) nl.textContent=TAB_TITLES[PREV_TAB]||"رجوع";
   }
-  var nav=$("navbar"); if(nav) nav.classList.remove("scrolled");
   if(location.hash!=="#"+name){ try{ history.replaceState(null,"","#"+name); }catch(e){} }
   window.scrollTo(0,0);
+  updateNav();
 }
 // انهيار العنوان الكبير في شريط التنقّل عند التمرير (أسلوب iOS)
-window.addEventListener("scroll",function(){
+function updateNav(){
   var nav=$("navbar"); if(!nav) return;
-  nav.classList.toggle("scrolled",window.scrollY>44);
-},{passive:true});
+  var page=document.getElementById("page-"+CURRENT_TAB);
+  var lt=page?page.querySelector(".large-title"):null;
+  var collapsed=lt?lt.getBoundingClientRect().bottom<64:window.scrollY>44;
+  nav.classList.toggle("scrolled",collapsed);
+}
+window.addEventListener("scroll",updateNav,{passive:true});
 // سحب ورقة المصروف السريع للأسفل للإغلاق
 (function(){
   var sheet=$("sheet"), grip=$("sheetGrip"); if(!sheet||!grip) return;
