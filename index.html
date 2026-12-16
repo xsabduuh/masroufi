@@ -71,17 +71,13 @@
 
   <!-- بطاقة المحفظة -->
   <div class="hero" onclick="App.go('summary')">
-    <div class="hero-top">
-      <span class="hero-brand"><svg class="ic"><use href="#i-trophy"/></svg> مصروفي</span>
-      <span class="hero-chip"></span>
-    </div>
     <div class="hero-body">
       <div class="hero-main">
         <div class="sum-label">المتبقي لك</div>
         <div class="sum-value" id="sumLeft">0 درهم</div>
         <div class="sum-status" id="sumStatus"></div>
         <div class="sum-sub" id="sumLeftSub">—</div>
-        <div class="hero-sub" id="heroSub">أدخل راتبك ويوم استلامه في تبويب الدخل</div>
+        <div class="hero-sub" id="heroSub"></div>
         <button class="btn small sum-btn" id="sumGotBtn" onclick="event.stopPropagation();App.toggleSalaryGot()" style="display:none">استلمت الراتب</button>
         <div class="sum-hint">اضغط لعرض الحساب الكامل</div>
       </div>
@@ -134,7 +130,7 @@
     <button class="btn plain danger" onclick="App.resetAll()">مسح كل شيء والبدء من صفر</button>
     <span>يُحفظ كل شيء تلقائياً على جهازك.</span>
   </div>
-  <footer>مصروفي v13.3.1 — يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
+  <footer>مصروفي v13.3.2 — يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
   </div>
 
   <div class="tab-page" id="page-plan">

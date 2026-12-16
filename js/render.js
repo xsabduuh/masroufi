@@ -30,8 +30,8 @@ function render(){
   var ci=cycleInfo();
   var dl=daysLeft();
   // استلام الدورة الحالية (يُتتبَّع بالتاريخ، فلا يبقى تأكيد دورة سابقة سارياً في دورة جديدة)
-  var salRecv=ci?ci.received:!!S.salaryGot;
-  var avRecv=ci?ci.avanceReceived:!!S.avanceGot;
+  var salRecv=ci?ci.received:false;
+  var avRecv=(ci&&av>0)?ci.avanceReceived:false;
   var indTotal=sum(S.indrive,function(x){ return +x.amount||0; });
   // الدخل الشهري الصافي = الراتب بعد الخصومات + inDrive (التسبيق جزء من الراتب، ليس دخلاً إضافياً)
   var incomeNet=Math.max(0,salary-ded);
@@ -72,7 +72,7 @@ function render(){
   $("resMonthly").value=S.resMonthly===""?"":S.resMonthly;
   var rsn=$("resSavedNow"); if(rsn) rsn.textContent=dh(resSaved);
   var ag=$("avanceGotBtn");
-  if(ag){ ag.textContent=avRecv?"أخذت التسبيق ✓ — تراجع":"أخذت التسبيق"; ag.classList.toggle("got",!!avRecv); }
+  if(ag){ ag.textContent=avRecv?"أخذت التسبيق ✓ — تراجع":"أخذت التسبيق"; ag.classList.toggle("got",!!avRecv); ag.disabled=!(av>0); }
   $("sleepFrom").value=S.sleepFrom||"";
   $("sleepTo").value=S.sleepTo||"";
   $("workFrom").value=S.workFrom||"";
@@ -84,9 +84,9 @@ function render(){
   ld.value=S.lateDay||"";
   $("netPay").textContent=dh(netPay);
   var sg=$("salaryGotBtn");
-  if(sg){ sg.textContent=salRecv?"استلمت الراتب ✓ — تراجع":"استلمت الراتب"; sg.classList.toggle("got",!!salRecv); }
+  if(sg){ sg.textContent=salRecv?"استلمت الراتب ✓ — تراجع":"استلمت الراتب"; sg.classList.toggle("got",!!salRecv); sg.disabled=!ci; }
   $("daysLeft").textContent=dl==null?"—":dl+" يوم";
-  if(!ci) $("heroSub").textContent="أدخل راتبك ويوم استلامه في الدخل";
+  if(!ci) $("heroSub").textContent="";
   else if(salRecv) $("heroSub").textContent="حتى الراتب التالي: "+ci.cycleDays+" يوماً";
   else if(ci.daysSinceStart===0) $("heroSub").textContent="اليوم يوم الراتب";
   else $("heroSub").textContent="الراتب متأخر منذ "+ci.daysSinceStart+(ci.daysSinceStart===1?" يوم":" أيام");
@@ -152,11 +152,11 @@ function render(){
       // الراتب لم يُستلم بعد: الرقم الكبير هو المتاح فعلياً — سالب بالأحمر إن صرفت قبل الاستلام
       sl.textContent=dh(availNow);
       sl.style.color=availNow<0?"#b3261e":"#2a1f08";
-      sst.textContent=!ci?"الراتب لم يُستلم بعد"
+      sst.textContent=!ci?"حدّد يوم الراتب في الدخل"
         :(ci.daysSinceStart===0?"الراتب مستحق اليوم":"الراتب متأخر "+ci.daysSinceStart+(ci.daysSinceStart===1?" يوم":" أيام"));
       sst.style.color="#7a4d00";
       sls.textContent="بعد الاستلام: "+dh(left)+" · اليومي: "+(daily==null?"—":num(daily)+" درهم");
-      if(sgb){ sgb.style.display=""; sgb.textContent="استلمت الراتب"; }
+      if(sgb){ sgb.style.display=ci?"":"none"; sgb.textContent="استلمت الراتب"; }
     }else if(salary>0&&salRecv){
       sl.textContent=dh(left);
       sl.style.color=left<0?"#b3261e":"#2a1f08";

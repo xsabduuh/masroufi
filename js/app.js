@@ -13,7 +13,7 @@ var App={
     S.needs.push({name:name,amount:amt,kind:$("needKind").value,paid:false,rec:$("needRec").value==="once"?false:true,note:$("needNote").value.trim()});
     $("needName").value=""; $("needAmt").value=""; $("needNote").value=""; render();
   },
-  toggleAvanceGot:function(){ var ci=cycleInfo(); if(ci&&ci.avanceReceived){ S.avanceGot=false; S.avanceGotDate=""; S.avanceGotTs=0; render(); toast("تم التراجع عن التسبيق"); } else { S.avanceGot=true; S.avanceGotDate=todayISO(); S.avanceGotTs=Date.now(); render(); toast("أخذت التسبيق ✓"); } },
+  toggleAvanceGot:function(){ if(!(parseNum(S.avance)>0)){ toast("حدّد مبلغ التسبيق أولاً"); return; } var ci=cycleInfo(); if(!ci){ toast("حدّد يوم الراتب أولاً"); return; } if(ci&&ci.avanceReceived){ S.avanceGot=false; S.avanceGotDate=""; S.avanceGotTs=0; render(); toast("تم التراجع عن التسبيق"); } else { S.avanceGot=true; S.avanceGotDate=todayISO(); S.avanceGotTs=Date.now(); render(); toast("أخذت التسبيق ✓"); } },
   quickAdd:function(){
     var amt=parseNum($("quickAmt").value);
     if(!amt||amt<=0){ alert("اكتب مبلغ المصروف."); return; }
@@ -57,7 +57,7 @@ var App={
     S.resMoves.push({type:"out",amount:amt,reason:reason,date:todayISO(),ts:Date.now()});
     $("resMoveAmt").value=""; $("resMoveReason").value=""; render();
   },
-  toggleSalaryGot:function(){ var ci=cycleInfo(); if(ci&&ci.received){ S.salaryGot=false; S.salaryGotDate=""; S.salaryGotTs=0; render(); toast("تم التراجع عن الاستلام"); } else { S.salaryGot=true; S.salaryGotDate=todayISO(); S.salaryGotTs=Date.now(); render(); toast("استلمت الراتب ✓"); } },
+  toggleSalaryGot:function(){ var ci=cycleInfo(); if(!ci){ toast("حدّد يوم الراتب أولاً"); return; } if(ci&&ci.received){ S.salaryGot=false; S.salaryGotDate=""; S.salaryGotTs=0; render(); toast("تم التراجع عن الاستلام"); } else { S.salaryGot=true; S.salaryGotDate=todayISO(); S.salaryGotTs=Date.now(); render(); toast("استلمت الراتب ✓"); } },
   newMonth:function(){
     var once=S.needs.filter(function(n){ return n.rec===false; }).length;
     if(!confirm("شهر جديد؟\n• الشهرية تصبح غير مدفوعة\n• «مرة واحدة» ("+once+") تُحذف\n• inDrive يُمسح\nالخطة والديون والاحتياطي تبقى.")) return;
