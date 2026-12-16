@@ -240,7 +240,7 @@ function updateNav(){
   var nav=$("navbar"); if(!nav) return;
   var page=document.getElementById("page-"+CURRENT_TAB);
   var lt=page?page.querySelector(".large-title"):null;
-  var collapsed=lt?lt.getBoundingClientRect().bottom<64:window.scrollY>44;
+  var collapsed=lt?lt.getBoundingClientRect().bottom<64:true;
   nav.classList.toggle("scrolled",collapsed);
 }
 window.addEventListener("scroll",updateNav,{passive:true});

@@ -87,11 +87,16 @@ function render(){
   var sg=$("salaryGotBtn");
   if(sg){ sg.textContent=salRecv?"استلمت الراتب ✓ — تراجع":"استلمت الراتب"; sg.classList.toggle("got",!!salRecv); sg.disabled=!ci; }
   $("daysLeft").textContent=dl==null?"—":dl+" يوم";
-  if(!ci) $("heroSub").textContent="";
-  else if(salRecv) $("heroSub").textContent="حتى الراتب التالي: "+ci.cycleDays+" يوماً";
-  else if(ci.daysSinceStart===0) $("heroSub").textContent="اليوم يوم الراتب";
-  else $("heroSub").textContent="الراتب متأخر منذ "+ci.daysSinceStart+(ci.daysSinceStart===1?" يوم":" أيام");
-  if(av>0) $("heroSub").textContent+=" · تسبيق "+dh(av)+" يوم "+(S.avanceDay||"—")+(avRecv?" ✓":"")+" · صافي الاستلام "+dh(netPay);
+  var hs=$("heroSub");
+  if(hs){
+    var hlines=[];
+    if(ci&&av>0){
+      hlines.push("تسبيق "+dh(av)+" · يوم "+(S.avanceDay||"—")+(avRecv?" ✓":""));
+      if(!salRecv) hlines.push("صافي الاستلام: "+dh(netPay));
+    }
+    hs.innerHTML=hlines.join("<br>");
+    hs.style.display=hlines.length?"":"none";
+  }
   var ah=$("availHero"); if(ah){ ah.textContent=dh(availNow); ah.style.color=availNow<0?"var(--red)":"var(--green)"; }
 
   // ---- صفحة الدخل: بطاقة حالة الدورة + سجل الدخل الحي ----
@@ -160,14 +165,14 @@ function render(){
       sst.textContent=!ci?"حدّد يوم الراتب في الدخل"
         :(ci.daysSinceStart===0?"الراتب مستحق اليوم":"الراتب متأخر "+ci.daysSinceStart+(ci.daysSinceStart===1?" يوم":" أيام"));
       sst.style.color="#7a4d00";
-      sls.textContent="بعد الاستلام: "+dh(left)+" · اليومي: "+(daily==null?"—":num(daily)+" درهم");
+      sls.textContent="بعد الاستلام: "+dh(left);
       if(sgb){ sgb.style.display=ci?"":"none"; sgb.textContent="استلمت الراتب"; }
     }else if(salary>0&&salRecv){
       sl.textContent=dh(left);
       sl.style.color=left<0?"#b3261e":"#2a1f08";
       sst.textContent="مستلم ✓"+(S.salaryGotDate?" "+fmtShortDate(S.salaryGotDate):"")+" · المتاح الآن: "+dh(availNow);
       sst.style.color=availNow<0?"#b3261e":"#14532d";
-      sls.textContent="اليومي: "+(daily==null?"—":num(daily)+" درهم")+" · حتى الراتب: "+(dl==null?"—":dl+" يوم");
+      sls.textContent="حتى الراتب التالي: "+(dl==null?"—":dl+" يوم");
       if(sgb){ sgb.style.display=""; sgb.textContent="استلمت الراتب ✓ — تراجع"; }
     }else{
       sl.textContent=dh(availNow);
