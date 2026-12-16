@@ -135,7 +135,10 @@ function render(){
   $("sLeft").textContent=dh(left);
   $("sLeft").style.color=left<0?"var(--neg)":"var(--gold2)";
   $("sLeftHero").textContent=dh(left);
-  $("sLeftBar").textContent=dh(left);
+  // شريط الحالة يعرض نفس رقم بطاقة البطل: المتاح الآن قبل الاستلام، وتقدير الدورة بعده
+  var headlineVal=(salary>0&&salRecv)?left:availNow;
+  $("sLeftBar").textContent=dh(headlineVal);
+  $("sLeftBar").style.color=headlineVal<0?"var(--neg)":"";
   $("debtsHero").textContent=dh(debtsOutRemain);
   // ---- بطاقات ملخص الرئيسية: المتبقي / مصروف اليوم / أقرب التزام ----
   var todayStr=todayISO();
@@ -196,7 +199,7 @@ function render(){
     }
   }
   var pct=totalIncome?Math.min(100,Math.max(0,((totalIncome-left)/totalIncome)*100)):0;
-  $("spentPct").textContent=Math.round(pct)+"%";
+  $("spentPct").textContent=Math.round(pct)+"٪";
   var deg=(pct*3.6).toFixed(1);
   $("ringBox").style.background="conic-gradient(#f5d07a 0deg,#e9b44c "+deg+"deg,rgba(255,255,255,.12) "+deg+"deg 360deg)";
 
@@ -256,7 +259,7 @@ function render(){
     var thisMonth=sum(pays.filter(function(pp){ return pp.date&&pp.date.slice(0,7)===mkey; }),function(pp){ return +pp.amount||0; });
     var lastPay=pays.length?pays[pays.length-1]:null;
     var paybox=(PAYOPEN===i&&!done)?'<div class="paybox"><input id="payAmt-'+i+'" type="number" min="0" inputmode="decimal" value="'+(Math.min(+d.monthly||0,rem)||"")+'" placeholder="مبلغ الدفعة"><button class="btn small" onclick="App.payDebt('+i+')">تأكيد الدفعة</button><button class="btn ghost small" onclick="App.askPay('+i+')">إلغاء</button></div>':"";
-    return '<div class="item debt-card '+(done?"done":"")+'"><div class="nm">'+esc(d.name)+'<small>سدّدت '+dh(d.paid)+' من أصل '+dh(d.total)+' · القسط '+dh(d.monthly)+' / شهر'+(d.dueDay?" · يستحق يوم "+d.dueDay:"")+' · '+(done?"تم التسديد ✓":"باقي "+p+"%")+'</small><small>قسط هذا الشهر: '+dh(thisMonth)+' من '+dh(d.monthly)+(lastPay?' · آخر دفعة: '+dh(lastPay.amount)+' ('+fmtShortDate(lastPay.date)+')':"")+'</small><div class="bar" style="margin:8px 0 0"><i style="width:'+p+'%"></i></div>'+paybox+'</div><span class="debt-amt">'+(done?"✓ 0 درهم":dh(rem))+'<small>'+(done?"انتهى الدين":"متبقٍّ")+'</small></span>'+(done?"":'<button class="btn small pay-btn" onclick="App.askPay('+i+')">+ دفعة</button>')+'<button class="del" onclick="App.delDebtOut('+i+')" aria-label="حذف">×</button></div>';
+    return '<div class="item debt-card '+(done?"done":"")+'"><div class="nm">'+esc(d.name)+'<small>سدّدت '+dh(d.paid)+' من أصل '+dh(d.total)+' · القسط '+dh(d.monthly)+' / شهر'+(d.dueDay?" · يستحق يوم "+d.dueDay:"")+' · '+(done?"تم التسديد ✓":"باقي "+p+"٪")+'</small><small>قسط هذا الشهر: '+dh(thisMonth)+' من '+dh(d.monthly)+(lastPay?' · آخر دفعة: '+dh(lastPay.amount)+' ('+fmtShortDate(lastPay.date)+')':"")+'</small><div class="bar" style="margin:8px 0 0"><i style="width:'+p+'%"></i></div>'+paybox+'</div><span class="debt-amt">'+(done?"✓ 0 درهم":dh(rem))+'<small>'+(done?"انتهى الدين":"متبقٍّ")+'</small></span>'+(done?"":'<button class="btn small pay-btn" onclick="App.askPay('+i+')">+ دفعة</button>')+'<button class="del" onclick="App.delDebtOut('+i+')" aria-label="حذف">×</button></div>';
   }).join("")||'<div class="empty">لا ديون عليك — ممتاز، حافظ على ذلك.</div>';
   $("debtsInList").innerHTML=S.debtsIn.map(function(d,i){
     return '<div class="item"><div class="nm">'+esc(d.name)+'<small>'+(d.date?("يُرجعها: "+esc(d.date)):"بدون تاريخ")+'</small></div><span class="amt">'+dh(d.amount)+'</span><button class="del" onclick="App.delDebtIn('+i+')" aria-label="حذف">×</button></div>';
@@ -268,7 +271,7 @@ function render(){
   // reserve progress
   var rp=resTarget?Math.min(100,Math.round((resSaved/resTarget)*100)):0;
   $("resBar").style.width=rp+"%";
-  $("resPct").textContent=resTarget>0?(rp+"% — باقي "+dh(Math.max(0,resTarget-resSaved))+" لهدفك"):"حدّد هدفاً للاحتياطي لترى تقدّمك هنا.";
+  $("resPct").textContent=resTarget>0?(rp+"٪ — باقي "+dh(Math.max(0,resTarget-resSaved))+" لهدفك"):"حدّد هدفاً للاحتياطي لترى تقدّمك هنا.";
   var rm=$("resMoves");
   if(rm){
     var moves=Array.isArray(S.resMoves)?S.resMoves.slice(-3).reverse():[];

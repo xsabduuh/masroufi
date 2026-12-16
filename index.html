@@ -126,7 +126,7 @@
     <button class="btn ghost" onclick="App.resetAll()"><svg class="ic"><use href="#i-trash"/></svg> مسح كل شيء والبدء من صفر</button>
     <span>يُحفظ كل شيء تلقائياً على جهازك.</span>
   </div>
-  <footer>مصروفي v12 — يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
+  <footer>مصروفي v12.1 — يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
   </div>
 
   <div class="tab-page" id="page-plan">
@@ -290,7 +290,7 @@
       <input id="debtName" placeholder="لمن؟ (مثال: حبيبتي)">
       <input id="debtTotal" class="n" type="number" min="0" inputmode="decimal" placeholder="المجموع">
       <input id="debtMonthly" class="n" type="number" min="0" inputmode="decimal" placeholder="القسط الشهري">
-      <input id="debtDue" class="n" type="number" min="1" max="31" inputmode="decimal" placeholder="يوم الاستحقاق (1-31)">
+      <input id="debtDue" class="n" type="number" min="1" max="31" inputmode="decimal" placeholder="يوم الاستحقاق">
       <button class="btn" onclick="App.addDebtOut()"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
     </div>
     <h3 class="sub-h">ديون لي عند الآخرين</h3>
@@ -428,12 +428,12 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<button class="fab" onclick="App.openSheet()" aria-label="مصروف سريع"><svg class="ic"><use href="#i-plus"/></svg></button>
 <div class="bottomnav">
   <nav>
     <button data-tab="home" class="active" onclick="App.go('home')"><svg class="ic"><use href="#i-home"/></svg><span>الرئيسية</span></button>
     <button data-tab="plan" onclick="App.go('plan')"><svg class="ic"><use href="#i-list"/></svg><span>خطتي</span></button>
     <button data-tab="income" onclick="App.go('income')"><svg class="ic"><use href="#i-wallet"/></svg><span>الدخل</span></button>
+    <button class="fab" onclick="App.openSheet()" aria-label="مصروف سريع"><svg class="ic"><use href="#i-plus"/></svg></button>
     <button data-tab="needs" onclick="App.go('needs')"><svg class="ic"><use href="#i-receipt"/></svg><span>المصاريف</span></button>
     <button data-tab="debts" onclick="App.go('debts')"><svg class="ic"><use href="#i-trend"/></svg><span>الديون</span></button>
     <button data-tab="schedule" onclick="App.go('schedule')"><svg class="ic"><use href="#i-calendar"/></svg><span>المواعيد</span></button>
