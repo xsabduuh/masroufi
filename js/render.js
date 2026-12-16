@@ -121,6 +121,7 @@ function render(){
   var cal=$("cycleAvLine"); if(cal) cal.style.display=av>0?"":"none";
   var cpw=$("cycleProgWrap"); if(cpw) cpw.style.display=ci?"":"none";
   var cpr=$("cycleProgRow"); if(cpr) cpr.style.display=ci?"":"none";
+  var sgb=$("salaryGotBtn"); if(sgb){ var srow=sgb.closest(".cycle-row"); if(srow) srow.style.borderBottom=(!ci&&av<=0)?"none":""; }
   var cb=$("cycleBar"); if(cb) cb.style.width=(ci&&ci.cycleLength>0?Math.min(100,Math.round(ci.daysSinceStart/ci.cycleLength*100)):0)+"%";
   var cdt=$("cycleDaysText");
   if(cdt) cdt.textContent=ci?("انقضى "+ci.daysSinceStart+" من "+ci.cycleLength+" · المتبقي "+ci.cycleDays):"";
