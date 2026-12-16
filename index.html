@@ -126,7 +126,7 @@
     <button class="btn ghost" onclick="App.resetAll()"><svg class="ic"><use href="#i-trash"/></svg> مسح كل شيء والبدء من صفر</button>
     <span>يُحفظ كل شيء تلقائياً على جهازك.</span>
   </div>
-  <footer>مصروفي v12.1 — يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
+  <footer>مصروفي v12.2 — يعمل دون إنترنت · بياناتك على جهازك فقط.</footer>
   </div>
 
   <div class="tab-page" id="page-plan">
@@ -287,7 +287,7 @@
     <h3 class="sub-h">ديون عليّ</h3>
     <div id="debtsOutList"></div>
     <div class="addform">
-      <input id="debtName" placeholder="لمن؟ (مثال: حبيبتي)">
+      <input id="debtName" placeholder="لمن؟">
       <input id="debtTotal" class="n" type="number" min="0" inputmode="decimal" placeholder="المجموع">
       <input id="debtMonthly" class="n" type="number" min="0" inputmode="decimal" placeholder="القسط الشهري">
       <input id="debtDue" class="n" type="number" min="1" max="31" inputmode="decimal" placeholder="يوم الاستحقاق">
@@ -296,7 +296,7 @@
     <h3 class="sub-h">ديون لي عند الآخرين</h3>
     <div id="debtsInList"></div>
     <div class="addform">
-      <input id="dinName" placeholder="من؟ (مثال: صديقي)">
+      <input id="dinName" placeholder="من؟">
       <input id="dinAmt" class="n" type="number" min="0" inputmode="decimal" placeholder="المبلغ">
       <input id="dinDate" placeholder="متى يرجّعها؟">
       <button class="btn" onclick="App.addDebtIn()"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
